@@ -903,7 +903,8 @@ async function api(method,body){
   const url=`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path.split('/').map(encodeURIComponent).join('/')}`;
   return fetch(url+(method==='GET'?'?t='+now():''),{method,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
 }
-const sortAll=d=>({meta:d.meta,items:[...d.items].sort((a,b)=>a.id<b.id?-1:1),workers:[...d.workers].sort((a,b)=>a.id<b.id?-1:1),entries:[...d.entries].sort((a,b)=>a.id<b.id?-1:1)});
+const byId=a=>[...(a||[])].sort((x,y)=>x.id<y.id?-1:1);
+const sortAll=d=>({meta:d.meta,items:byId(d.items),workers:byId(d.workers),entries:byId(d.entries),options:byId(d.options)});
 async function sync(manual){
   if(!configured()){if(manual){toast('اضبط إعدادات GitHub الأول');$('setBtn').click()}updateSyncUI();return}
   if(!navigator.onLine){updateSyncUI();if(manual)toast('مفيش نت — البيانات محفوظة على الجهاز وهتترفع لما النت يرجع');return}

@@ -192,16 +192,16 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
       <div class="kgrid" id="iKinds"></div>
       <div class="budget"><span>الميزانية التقديرية</span><input id="iBudget" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span class="sub" id="iBudgetH"></span></div>
     </div>
-    <div id="iSubBox" hidden><h4 class="st"><span>البنود</span><button id="iAddS">+ بند جديد</button></h4>
+    <div id="iSubBox" hidden><h4 class="st"><span>بنود فرعية</span><button id="iAddS">+ بند فرعي</button></h4>
     <div class="list" id="iSubs"></div></div>
     <h4 class="st"><span>📝 ملاحظات</span><button id="iAddP">+ ملاحظة</button></h4>
     <div class="list pts" id="iPts"></div>
-    <h4 class="st"><span>🛒 مقارنة قبل الشراء</span><button id="iAddO">+ عرض</button></h4>
+    <div id="iCmp"><h4 class="st"><span>🛒 مقارنة قبل الشراء</span><button id="iAddO">+ عرض</button></h4>
     <div class="list"><div class="space" id="iSpace"><span>📐 مقاس المكان المتاح (سم):</span>
       <label>عرض <input data-s="w" type="number" inputmode="decimal" step="any" min="0"></label>
       <label>ارتفاع <input data-s="h" type="number" inputmode="decimal" step="any" min="0"></label>
       <label>عمق <input data-s="d" type="number" inputmode="decimal" step="any" min="0"></label></div>
-    <div id="iOpts"></div></div>
+    <div id="iOpts"></div></div></div>
     <h4 class="st"><span>الصنايعية في البند ده</span><button id="iAddW">+ صنايعي</button></h4>
     <div class="list" id="iWorkers"></div>
     <h4 class="st"><span>الحركات</span><button id="iAddE">+ مصروف على البند</button></h4>
@@ -394,7 +394,7 @@ const live=()=>db.entries.filter(e=>!e.deleted);
 const kids=id=>db.items.filter(i=>!i.deleted&&i.parent===id);
 const topItems=()=>db.items.filter(i=>!i.deleted&&!i.parent);
 const items=()=>topItems().flatMap(i=>[i,...kids(i.id)]); // each item followed by its sub-items
-const isGroup=i=>!i.parent&&(i.id==='k16'||i.name==='تعديلات'); // items that can hold sub-items
+const isGroup=i=>!i.parent; // every main item can hold sub-items (e.g. one per room)
 const fam=id=>[id,...kids(id).map(i=>i.id)];
 const workers=()=>db.workers.filter(w=>!w.deleted);
 const itemById=id=>db.items.find(i=>i.id===id);
@@ -502,7 +502,7 @@ function renderItem(){
   const F=fam(i.id),K=kids(i.id),R=live().filter(e=>e.type==='out'&&F.includes(e.item)).sort(sortDesc),t=sum(R,e=>e.amount);
   const up=i.parent&&itemById(i.parent);$('backBtn').textContent='→ '+(up?up.name:'كل البنود');
   $('iSubBox').hidden=!isGroup(i)&&!K.length;
-  $('iSubs').innerHTML=K.length?K.map(x=>itemRow(x,R)).join(''):'<div class="empty" style="padding:14px">اضغط «+ بند جديد» وسمّيه زي ما تحب</div>';
+  $('iSubs').innerHTML=K.length?K.map(x=>itemRow(x,R)).join(''):'';$('iSubs').hidden=!K.length;
   $('iName').textContent=itemName(i.id);$('iTot').innerHTML=`<bdi>${fmt(t)}</bdi> ${esc(cur())}`;
   const m={};R.forEach(e=>m[e.kind]=(m[e.kind]||0)+e.amount);
   const ks=KINDS().filter(k=>m[k]),mt=sum(R.filter(isMat),e=>e.amount);
@@ -541,7 +541,7 @@ function switchTab(t){
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curItem=null;switchTab(b.dataset.tab);scrollTo(0,0)});
 $('backBtn').onclick=()=>{const i=itemById(curItem);if(i&&i.parent){openItem(i.parent);return}curItem=null;switchTab('items')};
 $('iSubs').onclick=ev=>{const r=ev.target.closest('[data-item]');if(r)openItem(r.dataset.item)};
-$('iAddS').onclick=()=>{const n=prompt('اسم البند الجديد:');if(n&&n.trim()){const p=curItem;if(kids(p).some(x=>x.name===n.trim())){toast('فيه بند بنفس الاسم');return}newItem(n.trim(),p);save()}};
+$('iAddS').onclick=()=>{const n=prompt('اسم البند الفرعي (مثلاً: حمام ١، غرفة النوم):');if(n&&n.trim()){const p=curItem;if(kids(p).some(x=>x.name===n.trim())){toast('فيه بند بنفس الاسم');return}newItem(n.trim(),p);save()}};
 $('items').onclick=ev=>{
   if(ev.target.id==='addItem'){const n=prompt('اسم البند الجديد:');if(n&&n.trim()){const it=newItem(n.trim());save();openItem(it.id)}return}
   const r=ev.target.closest('[data-item]');if(r)openItem(r.dataset.item);
@@ -625,6 +625,8 @@ $('iSpace').addEventListener('change',ev=>{const k=ev.target.dataset.s;if(!k)ret
 function renderOpts(i){
   const sp=i.space||{};$('iSpace').querySelectorAll('input').forEach(x=>{if(x!==document.activeElement)x.value=sp[x.dataset.s]||''});
   const A=optsOf(i.id),box=$('iOpts');
+  // when the comparison lives in the sub-items, keep the main page short
+  $('iCmp').hidden=!A.length&&kids(i.id).some(x=>optsOf(x.id).length);
   const sl=box.firstElementChild?box.firstElementChild.scrollLeft:0;
   if(!A.length){box.innerHTML='<div class="empty" style="padding:14px">اضغط «+ عرض» وسجّل كل ماركة أو مورد بالسعر والمواصفات، وقارنهم جنب بعض قبل ما تشتري</div>';return}
   const priced=A.filter(o=>+o.price),min=priced.length>1?optTot(priced[0]):-1;

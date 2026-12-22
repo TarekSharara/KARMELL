@@ -134,6 +134,16 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 #toast.show{opacity:.92}
 @media (max-width:440px){.card b{font-size:15px}.card{padding:10px 5px}.card small{font-size:12px}header button{padding:7px 8px;font-size:13px}
  .lhead,.line{grid-template-columns:1.4fr .7fr .8fr .8fr .95fr 20px}.line input{font-size:14px}}
+.cmpw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.cmp td,.cmp th{padding:9px 10px;border-top:1px solid var(--line);border-left:1px solid var(--line);vertical-align:top;text-align:right;min-width:142px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cmp tr:first-child th,.cmp tr:first-child td{border-top:0}
+.cmp th{position:sticky;right:0;z-index:1;background:#f8fafc;color:var(--muted);font-weight:normal;min-width:92px;width:92px;overflow-wrap:normal}
+.cmp .on{background:#e8f5ee}
+.cmp .nm{font-weight:bold;font-size:15px}
+.cmp .pr{font-weight:bold;font-size:16px;color:var(--blue)}
+.cmp button,.cmp a.b{display:block;width:100%;text-align:center;text-decoration:none;color:var(--blue);background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:7px;margin-bottom:6px;font:inherit;font-size:13px;cursor:pointer}
+.cmp button.pick.on{background:var(--green);border-color:var(--green);color:#fff}
 </style>
 </head>
 <body>
@@ -182,6 +192,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <div class="list" id="iSubs"></div></div>
     <h4 class="st"><span>📝 ملاحظات</span><button id="iAddP">+ ملاحظة</button></h4>
     <div class="list pts" id="iPts"></div>
+    <h4 class="st"><span>🛒 مقارنة قبل الشراء</span><button id="iAddO">+ عرض</button></h4>
+    <div class="list" id="iOpts"></div>
     <h4 class="st"><span>الصنايعية في البند ده</span><button id="iAddW">+ صنايعي</button></h4>
     <div class="list" id="iWorkers"></div>
     <h4 class="st"><span>الحركات</span><button id="iAddE">+ مصروف على البند</button></h4>
@@ -241,6 +253,36 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <button type="button" class="ghost" id="eCancel">إلغاء</button>
   </div>
   <div class="btns" id="eDelBox"><button type="button" class="danger" id="eDel">حذف الحركة</button></div>
+</form></dialog>
+
+<!-- Option (compare before buying) dialog -->
+<dialog id="dOpt"><form class="dlg" method="dialog" id="fOpt">
+  <h2 id="oTitle">عرض جديد</h2>
+  <label>الماركة والموديل</label>
+  <input id="oName" type="text" required placeholder="مثلاً: أوليمبيك 10 لتر ديجيتال">
+  <label>المواصفات</label>
+  <textarea id="oSpec" rows="4" placeholder="السعة، النوع، القدرة، المقاسات…"></textarea>
+  <div class="two">
+    <div><label>السعر</label><input id="oPrice" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div><label>تركيب ونقل</label><input id="oExtra" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div><label>تاريخ السعر</label><input id="oDate" type="date"></div>
+    <div><label>الضمان</label><input id="oWar" type="text" placeholder="مثلاً: 5 سنين"></div>
+  </div>
+  <label>المورد / المحل</label>
+  <input id="oShop" type="text" placeholder="اسم المحل أو الشخص">
+  <div class="two">
+    <div><label>الموبايل</label><input id="oMob" type="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div><label>التليفون</label><input id="oPhone" type="tel" dir="ltr" placeholder="02xxxxxxxx"></div>
+  </div>
+  <label>لينك</label>
+  <input id="oLink" type="text" inputmode="url" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="https://">
+  <label>ملاحظات (مميزات، عيوب، شروط)</label>
+  <textarea id="oNote"></textarea>
+  <div class="btns">
+    <button type="submit" class="primary">حفظ</button>
+    <button type="button" class="ghost" id="oCancel">إلغاء</button>
+  </div>
+  <div class="btns" id="oDelBox"><button type="button" class="danger" id="oDel">حذف العرض</button></div>
 </form></dialog>
 
 <!-- Worker dialog -->
@@ -316,7 +358,7 @@ const seed=()=>JSON.parse(document.getElementById('seed').textContent);
 
 function norm(d){
   d.meta=d.meta||{title:'حساب التجهيز',currency:'ج.م',updatedAt:0};if(!d.meta.kinds)d.meta.kinds=DEF_MK.slice();
-  d.items=d.items||[];d.workers=d.workers||[];d.entries=d.entries||[];
+  d.items=d.items||[];d.workers=d.workers||[];d.entries=d.entries||[];d.options=d.options||[];
   // first Karmell version had finishing items (i1..i16): drop the ones never used, then add the new list
   const used=i=>d.entries.some(e=>!e.deleted&&e.item===i.id)||d.workers.some(w=>!w.deleted&&w.item===i.id)||i.budget||(i.points||[]).length;
   if(d.items.some(i=>/^i\d+$/.test(i.id))){
@@ -382,8 +424,8 @@ function itemRow(i,O){
     const F=fam(i.id),K=kids(i.id),R=O.filter(e=>F.includes(e.item)),t=sum(R,e=>e.amount);
     const mat=sum(R.filter(isMat),e=>e.amount),lab=sum(R.filter(e=>e.kind==='مصنعية'),e=>e.amount);
     const b=(+i.budget||0)+sum(K,x=>x.budget);
-    const op=[i,...K].flatMap(x=>x.points||[]).filter(p=>!p.done&&(p.t||'').trim()).length;
-    return `<div class="irow" data-item="${i.id}"><div class="top"><span class="nm">${esc(i.name)}${K.length?` <span class="chip">بنود: ${K.length}</span>`:''}${op?` <span class="chip n">📝 ${op}</span>`:''}</span>${t?money(t,'out'):'<span class="sub">—</span>'}</div>
+    const no=[i,...K].reduce((n,x)=>n+optsOf(x.id).length,0);const op=[i,...K].flatMap(x=>x.points||[]).filter(p=>!p.done&&(p.t||'').trim()).length;
+    return `<div class="irow" data-item="${i.id}"><div class="top"><span class="nm">${esc(i.name)}${K.length?` <span class="chip">بنود: ${K.length}</span>`:''}${op?` <span class="chip n">📝 ${op}</span>`:''}${no?` <span class="chip n">🛒 ${no}</span>`:''}</span>${t?money(t,'out'):'<span class="sub">—</span>'}</div>
       ${t?`<div class="sub">مشتريات ${fmt(mat)} · مصنعية ${fmt(lab)}${b?' · من ميزانية '+fmt(b)+' ('+Math.round(t/b*100)+'%)':''}</div>`:b?`<div class="sub">ميزانية ${fmt(b)}</div>`:''}
       ${kindBar(R,t)}</div>`}
 function renderItems(O){
@@ -454,7 +496,7 @@ function renderItem(){
   $('iKinds').innerHTML=ks.length?`<div style="background:#fffbeb"><b>إجمالي المشتريات</b><b><bdi>${fmt(mt)}</bdi></b></div><div style="background:#faf5ff"><b>المصنعية</b><b><bdi>${fmt(m[LAB]||0)}</bdi></b></div>`+ks.filter(k=>k!==LAB).map(k=>`<div><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${kcol(k)}"></i> ${k}</span><b><bdi>${fmt(m[k])}</bdi></b></div>`).join(''):'<div style="grid-column:1/3;color:var(--muted)">لسه مفيش مصروفات</div>';
   if(document.activeElement!==$('iBudget'))$('iBudget').value=i.budget||'';
   const b=(+i.budget||0)+sum(K,x=>x.budget);$('iBudgetH').textContent=b?(t<=b?'باقي '+fmt(b-t):'زيادة '+fmt(t-b)):'';
-  renderPoints(i);
+  renderPoints(i);renderOpts(i);
   renderWorkers($('iWorkers'),workers().filter(w=>F.includes(w.item)),true);
   $('iList').innerHTML=R.length?groupByDay(R,K.length>0):'<div class="empty">مفيش حركات في البند ده</div>';
 }
@@ -502,7 +544,7 @@ $('iDel').onclick=()=>{const i=itemById(curItem);
   if(kids(i.id).length){toast('البند ده جواه بنود — احذفها الأول');return}
   if(live().some(e=>e.item===i.id)){toast('البند ده فيه حركات — انقلها لبند تاني الأول');return}
   if(!confirm('حذف بند «'+i.name+'»؟'))return;i.deleted=true;i.updatedAt=now();
-  workers().filter(w=>w.item===i.id).forEach(w=>{w.deleted=true;w.updatedAt=now()});save();if(i.parent)openItem(i.parent);else{curItem=null;switchTab('items')}};
+  workers().filter(w=>w.item===i.id).forEach(w=>{w.deleted=true;w.updatedAt=now()});optsOf(i.id).forEach(o=>{o.deleted=true;o.updatedAt=now()});save();if(i.parent)openItem(i.parent);else{curItem=null;switchTab('items')}};
 ['fType','fItem','fKind','fFrom','fTo'].forEach(i=>$(i).onchange=()=>renderList(live()));$('fText').oninput=()=>renderList(live());
 ['list','iList'].forEach(id=>$(id).onclick=ev=>{const r=ev.target.closest('.row');if(r)openEntry(null,r.dataset.id)});
 
@@ -548,6 +590,57 @@ $('fWorker').onsubmit=ev=>{
   save();toast('تم الحفظ');
 };
 
+/* ================= Compare before buying ================= */
+const optTot=o=>(+o.price||0)+(+o.extra||0);
+// priced offers first, cheapest first
+const optsOf=id=>db.options.filter(o=>!o.deleted&&o.item===id).sort((a,b)=>(!(+a.price)-!(+b.price))||optTot(a)-optTot(b));
+const digits=p=>String(p||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[^\d+]/g,'');
+const waNum=p=>{const d=digits(p).replace(/^\+|^00/,'');return /^01\d{9}$/.test(d)?'2'+d:d};
+const okLink=u=>/^https?:\/\//i.test(u||'')?u:'';
+function renderOpts(i){
+  const A=optsOf(i.id),box=$('iOpts');
+  const sl=box.firstElementChild?box.firstElementChild.scrollLeft:0;
+  if(!A.length){box.innerHTML='<div class="empty" style="padding:14px">اضغط «+ عرض» وسجّل كل ماركة أو مورد بالسعر والمواصفات، وقارنهم جنب بعض قبل ما تشتري</div>';return}
+  const priced=A.filter(o=>+o.price),min=priced.length>1?optTot(priced[0]):-1;
+  const row=(h,f,must)=>must||A.some(o=>f(o))?`<tr><th>${h}</th>${A.map(o=>`<td class="${o.chosen?'on':''}">${f(o)||'—'}</td>`).join('')}</tr>`:'';
+  box.innerHTML='<div class="cmpw"><table class="cmp">'
+    +row('العرض',o=>`<span class="nm">${esc(o.name)}</span>${o.chosen?' <span class="chip n">✓ الاختيار</span>':''}`,1)
+    +row('السعر',o=>+o.price?`<span class="pr"><bdi>${fmt(o.price)}</bdi></span>${o.pdate?`<div class="sub">بتاريخ ${esc(o.pdate)}</div>`:''}`:'',1)
+    +row('تركيب ونقل',o=>+o.extra?fmt(o.extra):'')
+    +row('الإجمالي',o=>+o.price?`<b><bdi>${fmt(optTot(o))}</bdi></b>${optTot(o)===min?' <span class="chip n">الأرخص</span>':''}`:'',1)
+    +row('المواصفات',o=>esc(o.spec))+row('الضمان',o=>esc(o.war))+row('المورد',o=>esc(o.shop))+row('الموبايل',o=>o.mob?`<bdi dir="ltr">${esc(o.mob)}</bdi>`:'')+row('التليفون',o=>o.phone?`<bdi dir="ltr">${esc(o.phone)}</bdi>`:'')+row('ملاحظات',o=>esc(o.note))
+    +row('',o=>{const w=waNum(o.mob),l=okLink(o.link);return `<div data-oid="${o.id}"><button type="button" class="pick${o.chosen?' on':''}" data-pick>${o.chosen?'✓ ده اختياري':'اختيار'}</button>${o.chosen?'<button type="button" data-buy>تسجيل الشراء</button>':''}${w?`<a class="b" href="tel:${digits(o.mob)}">اتصال موبايل</a><a class="b" target="_blank" rel="noopener" href="https://wa.me/${w}">واتساب</a>`:''}${digits(o.phone)?`<a class="b" href="tel:${digits(o.phone)}">اتصال تليفون</a>`:''}${l?`<a class="b" target="_blank" rel="noopener" href="${esc(l)}">فتح اللينك</a>`:''}<button type="button" data-edit>✎ تعديل</button></div>`},1)
+    +'</table></div>';
+  box.firstElementChild.scrollLeft=sl;
+}
+$('iOpts').onclick=ev=>{
+  const c=ev.target.closest('[data-oid]'),t=ev.target;if(!c)return;const o=db.options.find(x=>x.id===c.dataset.oid);if(!o)return;
+  if(t.hasAttribute('data-pick')){const on=!o.chosen;
+    optsOf(o.item).forEach(x=>{const v=on&&x===o;if(!!x.chosen!==v){x.chosen=v;x.updatedAt=now()}});save()}
+  else if(t.hasAttribute('data-buy'))openEntry('out',null,{item:o.item,amount:+o.price||'',desc:o.name,party:o.shop||''});
+  else if(t.hasAttribute('data-edit'))openOpt(o.id);
+};
+let editO=null;
+const OF={oName:'name',oSpec:'spec',oPrice:'price',oExtra:'extra',oDate:'pdate',oWar:'war',oShop:'shop',oMob:'mob',oPhone:'phone',oLink:'link',oNote:'note'};
+function openOpt(id){
+  editO=id||null;const o=id?db.options.find(x=>x.id===id):{pdate:today()};
+  $('oTitle').textContent=id?'تعديل العرض':'عرض جديد';
+  for(const k in OF)$(k).value=o[OF[k]]||'';
+  $('oDelBox').hidden=!id;$('dOpt').showModal();
+}
+$('iAddO').onclick=()=>openOpt(null);
+$('oCancel').onclick=()=>$('dOpt').close();
+$('fOpt').onsubmit=ev=>{
+  const d={};for(const k in OF)d[OF[k]]=$(k).value.trim();
+  if(!d.name){ev.preventDefault();toast('اكتب الماركة أو اسم العرض');return}
+  if(d.link&&!/^[a-z]+:/i.test(d.link))d.link='https://'+d.link;
+  d.price=parseFloat(d.price)||0;d.extra=parseFloat(d.extra)||0;d.updatedAt=now();
+  if(editO)Object.assign(db.options.find(x=>x.id===editO),d);
+  else db.options.push({id:uid(),item:curItem,chosen:false,deleted:false,...d});
+  save();toast('تم الحفظ');
+};
+$('oDel').onclick=()=>{if(!confirm('حذف العرض ده؟'))return;const o=db.options.find(x=>x.id===editO);o.deleted=true;o.updatedAt=now();$('dOpt').close();save()};
+
 /* ================= Entry dialog ================= */
 let editId=null,eType='out',eKind='أجهزة';
 function setType(t){eType=t;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -575,7 +668,7 @@ function openEntry(type,id,pre){
   editId=id||null;const e=id?db.entries.find(x=>x.id===id):null;pre=pre||{};
   fillKinds();setType(e?e.type:type);fillItems(e?e.item:pre.item||curItem);setKind(e?(e.kind||'خامات'):pre.kind||'أجهزة');fillParties();
   $('eTitle').textContent=e?'تعديل الحركة':type==='in'?'وارد جديد':'مصروف جديد';
-  $('eAmt').value=e?e.amount:'';$('eDate').value=e?e.date:today();$('eDesc').value=e?e.desc:(pre.desc||'');
+  $('eAmt').value=e?e.amount:(pre.amount||'');$('eDate').value=e?e.date:today();$('eDesc').value=e?e.desc:(pre.desc||'');
   $('eParty').value=e?(e.party||''):(pre.party||'');$('eNote').value=e?(e.note||''):'';
   $('eDelBox').hidden=!e;$('dEntry').showModal();if(!e)setTimeout(()=>$('eAmt').focus(),50);
 }
@@ -724,13 +817,16 @@ function exportExcel(){
       {f:`SUMIFS('المصروفات'!F2:F${gn},'المصروفات'!C2:C${gn},C${r},'المصروفات'!D2:D${gn},"مصنعية",'المصروفات'!E2:E${gn},A${r})`,v:p,s:3},{f:`IF(D${r}=0,"",D${r}-E${r})`,v:a?a-p:0,s:3}])});
   const PT=[[H('البند'),H('الملاحظة'),H('الحالة')]];
   IT.forEach(it=>(it.points||[]).filter(p=>p.t.trim()).forEach(p=>PT.push([T(itemName(it.id)),T(p.t),T(p.done?'تم':'')])));
+  const CP=[[H('البند'),H('الماركة والموديل'),H('المواصفات'),H('السعر'),H('تركيب ونقل'),H('الإجمالي'),H('تاريخ السعر'),H('الضمان'),H('المورد'),H('الموبايل'),H('التليفون'),H('ملاحظات'),H('الاختيار'),H('لينك')]];
+  IT.forEach(it=>optsOf(it.id).forEach(o=>{const r=CP.length+1;CP.push([T(itemName(it.id)),T(o.name),T(o.spec),N(o.price),N(o.extra),{f:`D${r}+E${r}`,v:optTot(o),s:3},D(o.pdate),T(o.war),T(o.shop),T(o.mob),T(o.phone),T(o.note),T(o.chosen?'✓':''),T(o.link)])}));
   const book=xlBook([
     {name:'الملخص',cols:[20,...KS.map(()=>13),15,15,14,13],rows:S,freeze:1},
     {name:'المصروفات',cols:[12,34,16,14,20,13,28],rows:G,freeze:1},
     {name:'الوارد',cols:[12,34,14,30],rows:V,freeze:1},
     {name:'الصنايعية',cols:[16,14,16,14,16,14],rows:K,freeze:1},
     {name:'الاتفاقات',cols:[26,26,10,12,12,14],rows:A,freeze:1},
-    {name:'الملاحظات',cols:[18,60,8],rows:PT,freeze:1}]);
+    {name:'الملاحظات',cols:[18,60,8],rows:PT,freeze:1},
+    {name:'المقارنات',cols:[16,30,44,12,12,12,12,14,18,16,16,40,9,40],rows:CP,freeze:1}]);
   const a=document.createElement('a');a.href=URL.createObjectURL(book);a.download=`${db.meta.title||'حساب التجهيز'} ${today()}.xlsx`.replace(/[·\/\\:*?"<>|]/g,'-');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 $('xlBtn').onclick=$('expXl').onclick=()=>{try{exportExcel()}catch(e){toast('خطأ في التصدير: '+e.message)}};
@@ -752,7 +848,7 @@ function merge(a,b){
   const mt={...((b.meta&&(b.meta.updatedAt||0)>(a.meta.updatedAt||0))?b.meta:a.meta)};
   mt.kinds=[...new Set([...(a.meta.kinds||[]),...((b.meta&&b.meta.kinds)||[])])];
   return {meta:mt,
-    items:mergeById(a.items,b.items),workers:mergeById(a.workers,b.workers),entries:mergeById(a.entries,b.entries)};
+    items:mergeById(a.items,b.items),workers:mergeById(a.workers,b.workers),entries:mergeById(a.entries,b.entries),options:mergeById(a.options,b.options)};
 }
 const b64enc=s=>{const by=new TextEncoder().encode(s);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
 const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));

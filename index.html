@@ -139,6 +139,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .cmp td,.cmp th{padding:9px 10px;border-top:1px solid var(--line);border-left:1px solid var(--line);vertical-align:top;text-align:right;min-width:142px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .cmp tr:first-child th,.cmp tr:first-child td{border-top:0}
 .cmp th{position:sticky;right:0;z-index:1;background:#f8fafc;color:var(--muted);font-weight:normal;min-width:92px;width:92px;overflow-wrap:normal}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.space{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.space input{width:70px;padding:8px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:16px;text-align:center}
+.fit{font-weight:bold;color:var(--green)}.nofit{font-weight:bold;color:var(--red)}
 .cmp .on{background:#e8f5ee}
 .cmp .nm{font-weight:bold;font-size:15px}
 .cmp .pr{font-weight:bold;font-size:16px;color:var(--blue)}
@@ -193,7 +197,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <h4 class="st"><span>📝 ملاحظات</span><button id="iAddP">+ ملاحظة</button></h4>
     <div class="list pts" id="iPts"></div>
     <h4 class="st"><span>🛒 مقارنة قبل الشراء</span><button id="iAddO">+ عرض</button></h4>
-    <div class="list" id="iOpts"></div>
+    <div class="list"><div class="space" id="iSpace"><span>📐 مقاس المكان المتاح (سم):</span>
+      <label>عرض <input data-s="w" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>ارتفاع <input data-s="h" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>عمق <input data-s="d" type="number" inputmode="decimal" step="any" min="0"></label></div>
+    <div id="iOpts"></div></div>
     <h4 class="st"><span>الصنايعية في البند ده</span><button id="iAddW">+ صنايعي</button></h4>
     <div class="list" id="iWorkers"></div>
     <h4 class="st"><span>الحركات</span><button id="iAddE">+ مصروف على البند</button></h4>
@@ -260,8 +268,13 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <h2 id="oTitle">عرض جديد</h2>
   <label>الماركة والموديل</label>
   <input id="oName" type="text" required placeholder="مثلاً: أوليمبيك 10 لتر ديجيتال">
+  <div class="three">
+    <div><label>عرض (سم)</label><input id="oW" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div><label>ارتفاع (سم)</label><input id="oH" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div><label>عمق (سم)</label><input id="oD" type="number" inputmode="decimal" step="any" min="0"></div>
+  </div>
   <label>المواصفات</label>
-  <textarea id="oSpec" rows="4" placeholder="السعة، النوع، القدرة، المقاسات…"></textarea>
+  <textarea id="oSpec" rows="4" placeholder="السعة، النوع، القدرة، الوزن…"></textarea>
   <div class="two">
     <div><label>السعر</label><input id="oPrice" type="number" inputmode="decimal" step="any" min="0"></div>
     <div><label>تركيب ونقل</label><input id="oExtra" type="number" inputmode="decimal" step="any" min="0"></div>
@@ -597,7 +610,20 @@ const optsOf=id=>db.options.filter(o=>!o.deleted&&o.item===id).sort((a,b)=>(!(+a
 const digits=p=>String(p||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[^\d+]/g,'');
 const waNum=p=>{const d=digits(p).replace(/^\+|^00/,'');return /^01\d{9}$/.test(d)?'2'+d:d};
 const okLink=u=>/^https?:\/\//i.test(u||'')?u:'';
+const DIM=[['w','عرض'],['h','ارتفاع'],['d','عمق']];
+const dimTxt=o=>DIM.filter(([k])=>+o[k]).map(([k,n])=>`${n} ${fmt(o[k])}`).join('\n');
+// compares the offer with the item's available space; '' when there is nothing to compare
+function fitTxt(o,sp){
+  const c=DIM.filter(([k])=>+sp[k]);if(!c.length)return '';
+  const over=c.filter(([k])=>+o[k]>+sp[k]),miss=c.filter(([k])=>!+o[k]);
+  if(over.length)return '<span class="nofit">✗ مش هيدخل</span>\n'+over.map(([k,n])=>`${n} زيادة ${fmt(o[k]-sp[k])} سم`).join('\n');
+  if(miss.length)return 'ناقص مقاس: '+miss.map(x=>x[1]).join('، ');
+  return '<span class="fit">✓ يدخل</span>\n'+c.map(([k,n])=>`${n} فاضل ${fmt(sp[k]-o[k])} سم`).join('\n');
+}
+$('iSpace').addEventListener('change',ev=>{const k=ev.target.dataset.s;if(!k)return;const i=itemById(curItem);
+  i.space={...(i.space||{}),[k]:parseFloat(ev.target.value)||0};i.updatedAt=now();save()});
 function renderOpts(i){
+  const sp=i.space||{};$('iSpace').querySelectorAll('input').forEach(x=>{if(x!==document.activeElement)x.value=sp[x.dataset.s]||''});
   const A=optsOf(i.id),box=$('iOpts');
   const sl=box.firstElementChild?box.firstElementChild.scrollLeft:0;
   if(!A.length){box.innerHTML='<div class="empty" style="padding:14px">اضغط «+ عرض» وسجّل كل ماركة أو مورد بالسعر والمواصفات، وقارنهم جنب بعض قبل ما تشتري</div>';return}
@@ -608,7 +634,7 @@ function renderOpts(i){
     +row('السعر',o=>+o.price?`<span class="pr"><bdi>${fmt(o.price)}</bdi></span>${o.pdate?`<div class="sub">بتاريخ ${esc(o.pdate)}</div>`:''}`:'',1)
     +row('تركيب ونقل',o=>+o.extra?fmt(o.extra):'')
     +row('الإجمالي',o=>+o.price?`<b><bdi>${fmt(optTot(o))}</bdi></b>${optTot(o)===min?' <span class="chip n">الأرخص</span>':''}`:'',1)
-    +row('المواصفات',o=>esc(o.spec))+row('الضمان',o=>esc(o.war))+row('المورد',o=>esc(o.shop))+row('الموبايل',o=>o.mob?`<bdi dir="ltr">${esc(o.mob)}</bdi>`:'')+row('التليفون',o=>o.phone?`<bdi dir="ltr">${esc(o.phone)}</bdi>`:'')+row('ملاحظات',o=>esc(o.note))
+    +row('المقاس (سم)',o=>dimTxt(o))+row('المكان',o=>fitTxt(o,sp))+row('المواصفات',o=>esc(o.spec))+row('الضمان',o=>esc(o.war))+row('المورد',o=>esc(o.shop))+row('الموبايل',o=>o.mob?`<bdi dir="ltr">${esc(o.mob)}</bdi>`:'')+row('التليفون',o=>o.phone?`<bdi dir="ltr">${esc(o.phone)}</bdi>`:'')+row('ملاحظات',o=>esc(o.note))
     +row('',o=>{const w=waNum(o.mob),l=okLink(o.link);return `<div data-oid="${o.id}"><button type="button" class="pick${o.chosen?' on':''}" data-pick>${o.chosen?'✓ ده اختياري':'اختيار'}</button>${o.chosen?'<button type="button" data-buy>تسجيل الشراء</button>':''}${w?`<a class="b" href="tel:${digits(o.mob)}">اتصال موبايل</a><a class="b" target="_blank" rel="noopener" href="https://wa.me/${w}">واتساب</a>`:''}${digits(o.phone)?`<a class="b" href="tel:${digits(o.phone)}">اتصال تليفون</a>`:''}${l?`<a class="b" target="_blank" rel="noopener" href="${esc(l)}">فتح اللينك</a>`:''}<button type="button" data-edit>✎ تعديل</button></div>`},1)
     +'</table></div>';
   box.firstElementChild.scrollLeft=sl;
@@ -621,7 +647,7 @@ $('iOpts').onclick=ev=>{
   else if(t.hasAttribute('data-edit'))openOpt(o.id);
 };
 let editO=null;
-const OF={oName:'name',oSpec:'spec',oPrice:'price',oExtra:'extra',oDate:'pdate',oWar:'war',oShop:'shop',oMob:'mob',oPhone:'phone',oLink:'link',oNote:'note'};
+const OF={oName:'name',oW:'w',oH:'h',oD:'d',oSpec:'spec',oPrice:'price',oExtra:'extra',oDate:'pdate',oWar:'war',oShop:'shop',oMob:'mob',oPhone:'phone',oLink:'link',oNote:'note'};
 function openOpt(id){
   editO=id||null;const o=id?db.options.find(x=>x.id===id):{pdate:today()};
   $('oTitle').textContent=id?'تعديل العرض':'عرض جديد';
@@ -634,7 +660,7 @@ $('fOpt').onsubmit=ev=>{
   const d={};for(const k in OF)d[OF[k]]=$(k).value.trim();
   if(!d.name){ev.preventDefault();toast('اكتب الماركة أو اسم العرض');return}
   if(d.link&&!/^[a-z]+:/i.test(d.link))d.link='https://'+d.link;
-  d.price=parseFloat(d.price)||0;d.extra=parseFloat(d.extra)||0;d.updatedAt=now();
+  d.price=parseFloat(d.price)||0;d.extra=parseFloat(d.extra)||0;['w','h','d'].forEach(k=>d[k]=parseFloat(d[k])||0);d.updatedAt=now();
   if(editO)Object.assign(db.options.find(x=>x.id===editO),d);
   else db.options.push({id:uid(),item:curItem,chosen:false,deleted:false,...d});
   save();toast('تم الحفظ');
@@ -817,8 +843,8 @@ function exportExcel(){
       {f:`SUMIFS('المصروفات'!F2:F${gn},'المصروفات'!C2:C${gn},C${r},'المصروفات'!D2:D${gn},"مصنعية",'المصروفات'!E2:E${gn},A${r})`,v:p,s:3},{f:`IF(D${r}=0,"",D${r}-E${r})`,v:a?a-p:0,s:3}])});
   const PT=[[H('البند'),H('الملاحظة'),H('الحالة')]];
   IT.forEach(it=>(it.points||[]).filter(p=>p.t.trim()).forEach(p=>PT.push([T(itemName(it.id)),T(p.t),T(p.done?'تم':'')])));
-  const CP=[[H('البند'),H('الماركة والموديل'),H('المواصفات'),H('السعر'),H('تركيب ونقل'),H('الإجمالي'),H('تاريخ السعر'),H('الضمان'),H('المورد'),H('الموبايل'),H('التليفون'),H('ملاحظات'),H('الاختيار'),H('لينك')]];
-  IT.forEach(it=>optsOf(it.id).forEach(o=>{const r=CP.length+1;CP.push([T(itemName(it.id)),T(o.name),T(o.spec),N(o.price),N(o.extra),{f:`D${r}+E${r}`,v:optTot(o),s:3},D(o.pdate),T(o.war),T(o.shop),T(o.mob),T(o.phone),T(o.note),T(o.chosen?'✓':''),T(o.link)])}));
+  const CP=[[H('البند'),H('الماركة والموديل'),H('عرض سم'),H('ارتفاع سم'),H('عمق سم'),H('المواصفات'),H('السعر'),H('تركيب ونقل'),H('الإجمالي'),H('تاريخ السعر'),H('الضمان'),H('المورد'),H('الموبايل'),H('التليفون'),H('ملاحظات'),H('الاختيار'),H('لينك')]];
+  IT.forEach(it=>optsOf(it.id).forEach(o=>{const r=CP.length+1;CP.push([T(itemName(it.id)),T(o.name),N(o.w),N(o.h),N(o.d),T(o.spec),N(o.price),N(o.extra),{f:`G${r}+H${r}`,v:optTot(o),s:3},D(o.pdate),T(o.war),T(o.shop),T(o.mob),T(o.phone),T(o.note),T(o.chosen?'✓':''),T(o.link)])}));
   const book=xlBook([
     {name:'الملخص',cols:[20,...KS.map(()=>13),15,15,14,13],rows:S,freeze:1},
     {name:'المصروفات',cols:[12,34,16,14,20,13,28],rows:G,freeze:1},
@@ -826,7 +852,7 @@ function exportExcel(){
     {name:'الصنايعية',cols:[16,14,16,14,16,14],rows:K,freeze:1},
     {name:'الاتفاقات',cols:[26,26,10,12,12,14],rows:A,freeze:1},
     {name:'الملاحظات',cols:[18,60,8],rows:PT,freeze:1},
-    {name:'المقارنات',cols:[16,30,44,12,12,12,12,14,18,16,16,40,9,40],rows:CP,freeze:1}]);
+    {name:'المقارنات',cols:[16,30,9,9,9,44,12,12,12,12,14,18,16,16,40,9,40],rows:CP,freeze:1}]);
   const a=document.createElement('a');a.href=URL.createObjectURL(book);a.download=`${db.meta.title||'حساب التجهيز'} ${today()}.xlsx`.replace(/[·\/\\:*?"<>|]/g,'-');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 $('xlBtn').onclick=$('expXl').onclick=()=>{try{exportExcel()}catch(e){toast('خطأ في التصدير: '+e.message)}};

@@ -272,12 +272,12 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <label>اسم حساب GitHub</label>
     <input id="gOwner" type="text" dir="ltr" placeholder="TarekSharara" autocapitalize="off" autocorrect="off">
     <label>اسم الـ repo الخاص بالبيانات</label>
-    <input id="gRepo" type="text" dir="ltr" placeholder="VYE-DATA" autocapitalize="off" autocorrect="off">
+    <input id="gRepo" type="text" dir="ltr" placeholder="KARMELL-DATA" autocapitalize="off" autocorrect="off">
     <label>اسم ملف البيانات</label>
     <input id="gPath" type="text" dir="ltr" placeholder="karmell.json" autocapitalize="off" autocorrect="off">
     <label>المفتاح (Token)</label>
     <input id="gToken" type="password" dir="ltr" placeholder="github_pat_..." autocomplete="off">
-    <div class="note">المفتاح بيتحفظ على الجهاز ده بس، ومش بيتخزن في ملف البيانات. استخدم نفس المفتاح بتاع أبلكيشن VYE. لو VYE متفعّل على نفس المتصفح، المفتاح بيظهر هنا لوحده.</div>
+    <div class="note">المفتاح بيتحفظ على الجهاز ده بس، ومش بيتخزن في ملف البيانات. المفتاح لازم يكون ليه صلاحية على KARMELL-DATA.</div>
     <div class="note" id="syncInfo" style="color:#111"></div>
   </div>
 
@@ -333,8 +333,6 @@ function load(){
 }
 let db=load();
 let gh=(()=>{try{return JSON.parse(localStorage.getItem(CFG))||{}}catch(e){return{}}})();
-// Same site as the VYE app: offer its key so it need not be typed again
-function vyeToken(){try{return (JSON.parse(localStorage.getItem('finish.github.v1'))||{}).token||''}catch(e){return ''}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(DIRTY,'1');scheduleSync()}
 function save(){persist();render()}
 const live=()=>db.entries.filter(e=>!e.deleted);
@@ -605,7 +603,7 @@ $('addOut').onclick=()=>openEntry('out',null,{item:tab==='item'?curItem:null});
 /* ================= Settings ================= */
 $('setBtn').onclick=()=>{
   $('sName').value=db.meta.title||'';$('sCur').value=db.meta.currency||'';
-  $('gOwner').value=gh.owner||'TarekSharara';$('gRepo').value=gh.repo||'VYE-DATA';$('gPath').value=gh.path||'karmell.json';$('gToken').value=gh.token||vyeToken();
+  $('gOwner').value=gh.owner||'TarekSharara';$('gRepo').value=gh.repo||'KARMELL-DATA';$('gPath').value=gh.path||'karmell.json';$('gToken').value=gh.token||'';
   showSyncInfo();$('dSet').showModal();
 };
 $('sCancel').onclick=()=>$('dSet').close();

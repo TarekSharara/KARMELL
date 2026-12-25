@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a4b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="موردين Karmell">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>موردين Karmell</title>
+<style>
+:root{--main:#8a4b1f;--main2:#f7ece3;--green:#2e8b57;--red:#c0392b;--amber:#b7791f;--bg:#f3f5f8;--card:#fff;--muted:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#1f2937;font-family:Arial,"Helvetica Neue",sans-serif;font-size:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:8px 11px;font-size:15px;cursor:pointer;font-family:inherit}
+#syncBadge{font-size:12px;padding:5px 9px;border-radius:20px;background:rgba(255,255,255,.18);white-space:nowrap;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:12px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.item-card{cursor:pointer;display:flex;align-items:center;gap:12px}
+.item-card .t{font-weight:bold;font-size:17px}
+.item-card .s{color:var(--muted);font-size:13.5px;margin-top:4px;line-height:1.5}
+.count{min-width:38px;height:38px;border-radius:50%;background:var(--main2);color:var(--main);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.chev{color:#9ca3af;font-size:20px;margin-inline-start:auto}
+.fab{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--main);color:#fff;border:0;border-radius:30px;padding:14px 20px;font-size:16px;font-family:inherit;box-shadow:0 4px 14px rgba(138,75,31,.35);cursor:pointer;z-index:6}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-size:15px;font-family:inherit;cursor:pointer;color:#1f2937;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn.main{background:var(--main);color:#fff;border-color:var(--main)}
+.btn.red{color:var(--red);border-color:#f1c4bf}
+.btn.sm{padding:6px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sec-title{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.sec-title h2{margin:0;font-size:20px;flex:1}
+.notes{white-space:pre-wrap;color:#374151;font-size:14.5px;line-height:1.6}
+.sup .top{display:flex;gap:10px;align-items:flex-start}
+.sup .name{font-weight:bold;font-size:17px}
+.sup .meta{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.55}
+.chip{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:20px;font-weight:bold;white-space:nowrap}
+.st-study{background:#fef3c7;color:#92400e}.st-chosen{background:#d1fae5;color:#065f46}.st-rejected{background:#fee2e2;color:#991b1b}
+.sup.chosen{border:2px solid var(--green)}
+.sup.rejected{opacity:.62}
+.price{font-weight:bold;color:var(--main);font-size:16px;margin-top:6px}
+.stars{color:#f59e0b;letter-spacing:1px;font-size:15px}
+.thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.thumb{width:74px;height:74px;border-radius:9px;background:#e5e7eb center/cover no-repeat;position:relative;cursor:pointer;border:1px solid var(--line)}
+.thumb .x{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;border:0;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.thumb .wait{position:absolute;bottom:3px;right:3px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:1px 5px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px}}
+.modal h3{margin:0 0 12px;font-size:19px}
+label{display:block;font-size:14px;color:#374151;margin:10px 0 4px;font-weight:bold}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:#111}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ltr{direction:ltr;text-align:left}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px 4px;border:1px solid #d1d5db;background:#fff;border-radius:10px;font-family:inherit;font-size:14.5px;cursor:pointer}
+.seg button.on[data-v=study]{background:#fef3c7;border-color:#f59e0b}
+.seg button.on[data-v=chosen]{background:#d1fae5;border-color:var(--green)}
+.seg button.on[data-v=rejected]{background:#fee2e2;border-color:var(--red)}
+.rate span{font-size:30px;cursor:pointer;color:#d1d5db;padding:0 2px}
+.rate span.on{color:#f59e0b}
+.mfoot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.mfoot .grow{flex:1}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column}
+.viewer.open{display:flex}
+.viewer img{max-width:100%;max-height:85vh;object-fit:contain}
+.viewer .vbar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between}
+.viewer .vnav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);color:#fff;border:0;font-size:28px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.hl{background:#fff3b0}
+.prods{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.prods .ph{font-size:13px;color:var(--muted);font-weight:bold;margin-bottom:6px}
+.prod{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;cursor:pointer;background:#fafbfc}
+.prod.on{border:2px solid var(--green);background:#f0fbf5}
+.prod .thumb{width:64px;height:64px;flex:none}
+.prod .pn{font-weight:bold;font-size:15.5px}
+.prod .ps{font-size:13.5px;color:var(--muted);margin-top:2px;white-space:pre-wrap;line-height:1.45}
+.prod .pp{font-weight:bold;color:var(--main);font-size:14.5px;margin-top:3px}
+.noimg{background:#eef0f3;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:22px}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;cursor:pointer;font-size:15px}
+.tog.on{background:#d1fae5;border-color:var(--green);font-weight:bold}
+.sumline{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" id="backBtn" style="display:none" onclick="goHome()">→</button>
+  <h1 id="title">موردين Karmell</h1>
+  <span id="syncBadge" onclick="sync(true)">…</span>
+  <button class="hbtn" onclick="openSettings()" title="الإعدادات">⚙︎</button>
+</header>
+<main id="main"></main>
+<button class="fab" id="fab" onclick="fabClick()">+ بند</button>
+
+<div class="modal-bg" id="mBg" onclick="if(event.target===this)bgClose()"><div class="modal" id="modal"></div></div>
+<div class="viewer" id="viewer" onclick="if(event.target===this)closeViewer()">
+  <div class="vbar"><button class="btn sm" onclick="closeViewer()">✕ إغلاق</button><span id="vCount" style="color:#fff;font-size:14px"></span></div>
+  <button class="vnav" style="right:10px" onclick="vStep(-1)">›</button>
+  <img id="vImg" alt="">
+  <button class="vnav" style="left:10px" onclick="vStep(1)">‹</button>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="image/*" multiple style="display:none">
+
+<script>
+/* ================= storage ================= */
+const KEY='karmell.suppliers.data.v1', CFG='karmell.suppliers.github.v1', DIRTY='karmell.suppliers.dirty', PDEL='karmell.suppliers.photoDel';
+const DEFAULT_PATH='suppliers.json', PHOTO_DIR='suppliers-photos';
+const now=()=>Date.now();
+const uid=p=>p+'-'+now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const DEFAULT_ITEMS=[
+  ['ks-1','سخانات'],['ks-2','أجهزة تكييف'],['ks-3','شفاطات'],['ks-4','صحي'],['ks-5','غاز طبيعي'],['ks-6','كهرباء وإضاءة'],['ks-7','نجارة وألومنيوم'],['ks-8','مطبخ'],['ks-9','أجهزة منزلية'],['ks-10','أثاث ومفروشات'],['ks-11','ستائر']
+].map(([id,name],i)=>({id,name,notes:'',order:i+1,updatedAt:0,deleted:false}));
+
+let db=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items)return d}catch(e){}return{items:DEFAULT_ITEMS.slice(),suppliers:[]}})();
+let gh=(()=>{try{const c=JSON.parse(localStorage.getItem(CFG));if(c&&c.token)return c}catch(e){}
+  // جوه أبلكيشن Karmell: نفس مفتاح المزامنة بتاعه
+  try{const c=JSON.parse(localStorage.getItem('karmell.github.v1'));if(c&&c.token)return{owner:c.owner,repo:c.repo,token:c.token,path:DEFAULT_PATH}}catch(e){}
+  return{owner:'TarekSharara',repo:'KARMELL-DATA',path:DEFAULT_PATH,token:''}})();
+if(!gh.path)gh.path=DEFAULT_PATH;
+
+const allPhotos=s=>(s.products||[]).flatMap(p=>p.photos||[]);
+function normalize(){for(const s of db.suppliers){if(!s.products)s.products=[];
+  if(s.photos&&s.photos.length){s.products.push({id:uid('pr'),name:'منتج',specs:'',price:'',unit:'',chosen:false,photos:s.photos});s.updatedAt=now()}
+  delete s.photos}}
+normalize();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(DIRTY,'1');scheduleSync()}
+const items=()=>db.items.filter(i=>!i.deleted).sort((a,b)=>(a.order||0)-(b.order||0)||a.name.localeCompare(b.name,'ar'));
+const supsOf=id=>db.suppliers.filter(s=>!s.deleted&&s.itemId===id).sort((a,b)=>rankS(a)-rankS(b)||(b.rating||0)-(a.rating||0)||a.name.localeCompare(b.name,'ar'));
+const rankS=s=>({chosen:0,study:1,rejected:2}[s.status]??1);
+const getItem=id=>db.items.find(i=>i.id===id);
+const getSup=id=>db.suppliers.find(s=>s.id===id);
+
+/* ---- photos in IndexedDB ---- */
+let idb;
+function idbOpen(){return new Promise((res,rej)=>{if(idb)return res(idb);const r=indexedDB.open('karmell-suppliers-photos',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>{idb=r.result;res(idb)};r.onerror=()=>rej(r.error)})}
+async function pGet(id){const d=await idbOpen();return new Promise(res=>{const q=d.transaction('photos').objectStore('photos').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
+async function pPut(id,v){const d=await idbOpen();return new Promise(res=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').put(v,id);t.oncomplete=()=>res();t.onerror=()=>res()})}
+async function pDel(id){const d=await idbOpen();return new Promise(res=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()})}
+async function pAll(){const d=await idbOpen();return new Promise(res=>{const out=[];const c=d.transaction('photos').objectStore('photos').openCursor();
+  c.onsuccess=()=>{const r=c.result;if(r){out.push([r.key,r.value]);r.continue()}else res(out)};c.onerror=()=>res(out)})}
+
+const urlCache={};
+async function photoURL(id){
+  if(urlCache[id])return urlCache[id];
+  let rec=await pGet(id);
+  if(!rec&&gh.token&&navigator.onLine){
+    try{const r=await fetch(apiUrl(PHOTO_DIR+'/'+id+'.jpg'),{headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github.raw'}});
+      if(r.ok){const b=await r.blob();rec={blob:b,uploaded:true};await pPut(id,rec)}}catch(e){}
+  }
+  if(!rec)return null;
+  return urlCache[id]=URL.createObjectURL(rec.blob);
+}
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const M=1400;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej('x'),'image/jpeg',0.78)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej('تعذر قراءة الصورة')};img.src=u})}
+
+/* ================= GitHub sync ================= */
+const apiUrl=p=>`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
+const b64enc=s=>btoa(unescape(encodeURIComponent(s)));
+const b64dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+const blob64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(b)});
+const H=()=>({Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'});
+
+function mergeList(a,b){const m=new Map();for(const x of a)m.set(x.id,x);for(const y of b){const x=m.get(y.id);if(!x||(y.updatedAt||0)>(x.updatedAt||0))m.set(y.id,y)}return[...m.values()]}
+const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+function merge(l,r){return{items:mergeList(l.items||[],r.items||[]),suppliers:mergeList(l.suppliers||[],r.suppliers||[])}}
+
+let syncing=false,syncTimer=null;
+function scheduleSync(){setBadge();clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(false),1500)}
+function setBadge(t){const b=document.getElementById('syncBadge');
+  if(t){b.textContent=t;return}
+  if(!gh.token){b.textContent='⚠︎ بدون مزامنة';return}
+  if(!navigator.onLine){b.textContent='⦸ بدون إنترنت';return}
+  if(localStorage.getItem('karmell.suppliers.lastErr')){b.textContent='⚠︎ فشلت المزامنة';return}
+  b.textContent=localStorage.getItem(DIRTY)==='1'?'● لم تُرفع':'✓ متزامن'}
+
+async function sync(manual){
+  if(!gh.token){setBadge();if(manual)openSettings();return}
+  if(!navigator.onLine){setBadge();if(manual)toast('لا يوجد اتصال بالإنترنت — البيانات محفوظة على الجهاز');return}
+  if(syncing)return;syncing=true;setBadge('⟳ مزامنة…');
+  try{
+    for(let attempt=0;attempt<2;attempt++){
+      let remote={items:[],suppliers:[]},sha=null;
+      const r=await fetch(apiUrl(gh.path)+'?t='+now(),{headers:H(),cache:'no-store'});
+      if(r.status===401||r.status===403)throw new Error('الرمز (Token) غير صالح أو بدون صلاحية على المستودع');
+      if(r.ok){const j=await r.json();sha=j.sha;try{remote=JSON.parse(b64dec(j.content))}catch(e){}}
+      else if(r.status!==404)throw new Error('GitHub '+r.status);
+      const merged=merge(db,remote);
+      const canon=d=>JSON.stringify({app:'Suppliers-KARMELL',v:1,items:[...(d.items||[])].sort(byId),suppliers:[...(d.suppliers||[])].sort(byId)},null,1);
+      const out=canon(merged),remoteStr=canon(remote);
+      db=merged;normalize();localStorage.setItem(KEY,JSON.stringify(db));
+      if(out!==remoteStr||!sha){
+        const body={message:'Suppliers-KARMELL update '+new Date().toISOString(),content:b64enc(out)};if(sha)body.sha=sha;
+        const p=await fetch(apiUrl(gh.path),{method:'PUT',headers:H(),body:JSON.stringify(body)});
+        if(p.status===409||p.status===422){continue}
+        if(!p.ok)throw new Error('GitHub '+p.status);
+      }
+      localStorage.removeItem(DIRTY);break;
+    }
+    await syncPhotos();
+    localStorage.setItem('karmell.suppliers.lastSync',now());localStorage.removeItem('karmell.suppliers.lastErr');
+    if(manual)toast('تمت المزامنة ✓');
+    render();
+  }catch(e){const m=(e&&e.message)||String(e);localStorage.setItem('karmell.suppliers.lastErr',m);toast('تعذرت المزامنة: '+m)}
+  finally{syncing=false;setBadge()}
+}
+async function syncPhotos(){
+  // upload new photos
+  for(const [id,rec] of await pAll()){
+    if(rec.uploaded)continue;
+    const body={message:'photo '+id,content:await blob64(rec.blob)};
+    const p=await fetch(apiUrl(PHOTO_DIR+'/'+id+'.jpg'),{method:'PUT',headers:H(),body:JSON.stringify(body)});
+    if(p.ok||p.status===422){rec.uploaded=true;await pPut(id,rec)}
+  }
+  // delete removed photos
+  let dels=[];try{dels=JSON.parse(localStorage.getItem(PDEL))||[]}catch(e){}
+  const left=[];
+  for(const id of dels){
+    try{const g=await fetch(apiUrl(PHOTO_DIR+'/'+id+'.jpg'),{headers:H()});
+      if(g.status===404)continue;const j=await g.json();
+      const d=await fetch(apiUrl(PHOTO_DIR+'/'+id+'.jpg'),{method:'DELETE',headers:H(),body:JSON.stringify({message:'delete photo '+id,sha:j.sha})});
+      if(!d.ok)left.push(id)}catch(e){left.push(id)}
+  }
+  localStorage.setItem(PDEL,JSON.stringify(left));
+}
+
+/* ================= UI helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n===''||n==null||isNaN(n))?'':Number(n).toLocaleString('en-US');
+const ST={study:'تحت الدراسة',chosen:'تم الاختيار',rejected:'مرفوض'};
+const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d='2'+d;else if(d.length===10&&d.startsWith('1'))d='20'+d;return d}
+function mapLink(s){if(s.mapUrl)return s.mapUrl;if(s.address)return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address);return''}
+function priceText(s){if(s.price===''||s.price==null)return'';return fmt(s.price)+' ج.م'+(s.priceUnit?' / '+s.priceUnit:'')}
+
+let view={name:'home',itemId:null},query='';
+function goHome(){view={name:'home'};render();scrollTo(0,0)}
+function openItem(id){view={name:'item',itemId:id};render();scrollTo(0,0)}
+function fabClick(){view.name==='item'?editSup(null):editItem(null)}
+
+function render(){
+  const m=$('main');
+  $('backBtn').style.display=view.name==='item'?'':'none';
+  if(view.name==='item'&&!(getItem(view.itemId)||{}).deleted&&getItem(view.itemId))return renderItem(m);
+  view={name:'home'};$('title').textContent='موردين Karmell';$('fab').textContent='+ بند';
+  let h=`<input class="search" id="q" placeholder="بحث باسم مورد أو رقم أو بند…" value="${esc(query)}" oninput="query=this.value;renderList()">`;
+  h+=`<div id="list"></div>`;
+  m.innerHTML=h;renderList();
+}
+function renderList(){
+  const L=$('list');if(!L)return;const q=query.trim();let h='';
+  if(q){
+    const ql=q.toLowerCase();
+    const hits=db.suppliers.filter(s=>!s.deleted&&getItem(s.itemId)&&!getItem(s.itemId).deleted&&
+      [s.name,s.contact,s.phone,s.phone2,s.address,s.notes,s.priceNote,getItem(s.itemId).name,...(s.products||[]).map(p=>p.name+' '+p.specs)].join(' ').toLowerCase().includes(ql));
+    const its=items().filter(i=>i.name.toLowerCase().includes(ql));
+    for(const i of its)h+=itemCard(i);
+    for(const s of hits)h+=supCard(s,true);
+    if(!h)h='<div class="empty">لا توجد نتائج</div>';
+  }else{
+    const list=items();
+    for(const i of list)h+=itemCard(i);
+    if(!list.length)h='<div class="empty">لا توجد بنود — اضغط «+ بند» لإضافة بند</div>';
+  }
+  L.innerHTML=h;loadThumbs();
+}
+function itemCard(i){
+  const ss=supsOf(i.id),ch=ss.filter(s=>s.status==='chosen');
+  const pr=ss.filter(s=>s.status!=='rejected'&&s.price!==''&&s.price!=null).map(s=>+s.price);
+  let sub=ss.length?`${ss.length} مورد`:'لا يوجد موردين بعد';
+  const cp=ss.flatMap(s=>(s.products||[]).filter(p=>p.chosen).map(p=>esc(p.name)+' ('+esc(s.name)+')'));
+  if(cp.length)sub+=` · ★ ${cp.join('، ')}`;
+  if(ch.length)sub+=` · ✓ ${ch.map(s=>esc(s.name)+(priceText(s)?' ('+priceText(s)+')':'')).join('، ')}`;
+  else if(pr.length)sub+=` · أقل سعر ${fmt(Math.min(...pr))} ج.م`;
+  return`<div class="card item-card" onclick="openItem('${i.id}')"><div class="count">${ss.length}</div><div><div class="t">${esc(i.name)}</div><div class="s">${sub}</div></div><div class="chev">‹</div></div>`;
+}
+function renderItem(m){
+  const it=getItem(view.itemId);$('title').textContent=it.name;$('fab').textContent='+ مورد';
+  const ss=supsOf(it.id);
+  let h=`<div class="sec-title"><h2>${esc(it.name)}</h2><button class="btn sm" onclick="editItem('${it.id}')">✎ تعديل البند</button></div>`;
+  if(it.notes)h+=`<div class="card notes">${esc(it.notes)}</div>`;
+  const pr=ss.filter(s=>s.status!=='rejected'&&s.price!==''&&s.price!=null);
+  if(pr.length>1){const mn=pr.reduce((a,b)=>+a.price<=+b.price?a:b);h+=`<div class="sumline" style="margin-bottom:10px">أقل سعر: <b>${esc(mn.name)}</b> — ${priceText(mn)}</div>`}
+  for(const s of ss)h+=supCard(s,false);
+  if(!ss.length)h+='<div class="empty">لا يوجد موردين لهذا البند — اضغط «+ مورد»</div>';
+  m.innerHTML=h;loadThumbs();
+}
+function supCard(s,showItem){
+  const it=getItem(s.itemId);const wa=waNum(s.phone),ml=mapLink(s);
+  let h=`<div class="card sup ${s.status||''}"><div class="top"><div style="flex:1">
+    <div class="name">${esc(s.name)}</div>
+    ${showItem?`<div class="meta">البند: <a href="#" onclick="openItem('${s.itemId}');return false">${esc(it.name)}</a></div>`:''}
+    <div class="meta">${s.contact?'👤 '+esc(s.contact)+'<br>':''}${s.phone?'📞 <span class="ltr" dir="ltr">'+esc(s.phone)+'</span>'+(s.phone2?' · <span dir="ltr">'+esc(s.phone2)+'</span>':'')+'<br>':''}${s.address?'📍 '+esc(s.address):''}</div>
+    ${priceText(s)?`<div class="price">${priceText(s)}${s.quoteDate?` <span class="sumline">(${esc(s.quoteDate)})</span>`:''}</div>`:''}
+    ${s.priceNote?`<div class="meta">${esc(s.priceNote)}</div>`:''}
+  </div><div style="text-align:left"><span class="chip st-${s.status||'study'}">${ST[s.status||'study']}</span><div class="stars">${stars(s.rating)}</div></div></div>`;
+  if(s.notes)h+=`<div class="notes" style="margin-top:8px">${esc(s.notes)}</div>`;
+  const prods=s.products||[];
+  if(prods.length)h+=`<div class="prods"><div class="ph">المنتجات (${prods.length})</div>${[...prods].sort((a,b)=>(b.chosen?1:0)-(a.chosen?1:0)).map(p=>prodRow(s,p)).join('')}</div>`;
+  h+=`<div class="actions">
+    ${s.phone?`<a class="btn sm" target="_top" href="tel:${esc(s.phone.replace(/\s/g,''))}">📞 اتصال</a>`:''}
+    ${wa?`<a class="btn sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">💬 واتساب</a>`:''}
+    ${s.phone2?`<a class="btn sm" target="_top" href="tel:${esc(s.phone2.replace(/\s/g,''))}">📞 رقم 2</a>`:''}
+    ${ml?`<a class="btn sm" href="${esc(ml)}" target="_blank" rel="noopener">🗺️ الموقع</a>`:''}
+    <button class="btn sm" onclick="editProd('${s.id}',null)">+ منتج</button>
+    <button class="btn sm" onclick="editSup('${s.id}')">✎ تعديل</button></div></div>`;
+  return h;
+}
+function prodRow(s,p){
+  const ph=p.photos||[];const pr=(p.price!==''&&p.price!=null)?fmt(p.price)+' ج.م'+(p.unit?' / '+esc(p.unit):''):'';
+  return`<div class="prod ${p.chosen?'on':''}" onclick="editProd('${s.id}','${p.id}')">
+    ${ph.length?`<div class="thumb" data-pid="${ph[0]}" onclick="event.stopPropagation();openViewer('${s.id}','${p.id}',0)">${ph.length>1?`<span class="wait">${ph.length} صور</span>`:''}</div>`:'<div class="thumb noimg">📷</div>'}
+    <div style="flex:1;min-width:0"><div class="pn">${esc(p.name)} ${p.chosen?'<span class="chip st-chosen">✓ مختار</span>':''}</div>
+    ${p.specs?`<div class="ps">${esc(p.specs)}</div>`:''}${pr?`<div class="pp">${pr}</div>`:''}</div></div>`;
+}
+async function loadThumbs(){for(const el of document.querySelectorAll('.thumb[data-pid]')){if(el._done)continue;el._done=1;
+  const u=await photoURL(el.dataset.pid);if(u)el.style.backgroundImage=`url("${u}")`;else el.innerHTML='<span class="wait">غير متاحة</span>'}}
+
+/* ================= modals ================= */
+function openModal(html){$('modal').innerHTML=html;$('mBg').classList.add('open')}
+function closeModal(){$('mBg').classList.remove('open');draft=null}
+function bgClose(){if(draft&&draft.added)for(const p of draft.added)pDel(p);closeModal()}
+
+function editItem(id){
+  const it=id?getItem(id):{name:'',notes:''};
+  openModal(`<h3>${id?'تعديل البند':'بند جديد'}</h3>
+   <label>اسم البند</label><input id="fName" value="${esc(it.name)}" placeholder="مثال: إضاءة، ستائر، أجهزة…">
+   <label>ملاحظات البند</label><textarea id="fNotes" placeholder="مقاسات، مواصفات مطلوبة، أشياء لازم تتعمل…">${esc(it.notes)}</textarea>
+   ${id?`<label>الترتيب في القائمة</label><div class="row"><button class="btn sm" onclick="moveItem('${id}',-1)">▲ لأعلى</button><button class="btn sm" onclick="moveItem('${id}',1)">▼ لأسفل</button></div>`:''}
+   <div class="mfoot"><button class="btn main grow" onclick="saveItem(${id?`'${id}'`:'null'})">حفظ</button>
+   ${id?`<button class="btn red" onclick="delItem('${id}')">حذف البند</button>`:''}<button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+  if(!id)setTimeout(()=>$('fName').focus(),50);
+}
+function saveItem(id){
+  const name=$('fName').value.trim();if(!name)return toast('اكتب اسم البند');
+  if(id){const it=getItem(id);Object.assign(it,{name,notes:$('fNotes').value.trim(),updatedAt:now()})}
+  else{const mx=Math.max(0,...db.items.map(i=>i.order||0));db.items.push({id:uid('it'),name,notes:$('fNotes').value.trim(),order:mx+1,updatedAt:now(),deleted:false})}
+  save();closeModal();render();
+}
+function moveItem(id,d){
+  const list=items();const i=list.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=list.length)return;
+  list.forEach((x,k)=>{if(x.order!==k+1){x.order=k+1;x.updatedAt=now()}});
+  const a=list[i],b=list[j];[a.order,b.order]=[b.order,a.order];a.updatedAt=b.updatedAt=now();save();render();toast('تم تغيير الترتيب');
+}
+function delItem(id){
+  const n=supsOf(id).length;
+  if(!confirm(n?`حذف البند و ${n} مورد بداخله؟`:'حذف البند؟'))return;
+  const it=getItem(id);it.deleted=true;it.updatedAt=now();
+  for(const s of supsOf(id)){s.deleted=true;s.updatedAt=now();queuePhotoDel(allPhotos(s))}
+  save();closeModal();goHome();
+}
+
+let draft=null;
+function editSup(id){
+  const s=id?getSup(id):{itemId:view.itemId,name:'',contact:'',phone:'',phone2:'',address:'',mapUrl:'',price:'',priceUnit:'',priceNote:'',quoteDate:'',status:'study',rating:0,notes:'',photos:[]};
+  draft={id,status:s.status||'study',rating:s.rating||0};
+  const opts=items().map(i=>`<option value="${i.id}" ${i.id===s.itemId?'selected':''}>${esc(i.name)}</option>`).join('');
+  openModal(`<h3>${id?'تعديل المورد':'مورد جديد'}</h3>
+   <label>البند</label><select id="sItem">${opts}</select>
+   <label>اسم المورد / المعرض</label><input id="sName" value="${esc(s.name)}">
+   <label>اسم المسؤول (Contact)</label><input id="sContact" value="${esc(s.contact)}">
+   <div class="two"><div><label>موبايل</label><input id="sPhone" class="ltr" type="tel" inputmode="tel" value="${esc(s.phone)}" placeholder="01xxxxxxxxx"></div>
+   <div><label>رقم آخر</label><input id="sPhone2" class="ltr" type="tel" inputmode="tel" value="${esc(s.phone2)}"></div></div>
+   <label>العنوان</label><input id="sAddr" value="${esc(s.address)}">
+   <label>رابط الموقع على الخريطة</label><input id="sMap" class="ltr" value="${esc(s.mapUrl)}" placeholder="https://maps.app.goo.gl/…">
+   <div class="hint">لو تركته فارغًا، زر «الموقع» يبحث عن العنوان في خرائط Google.</div>
+   <div class="two"><div><label>السعر (ج.م)</label><input id="sPrice" type="number" inputmode="decimal" value="${esc(s.price)}"></div>
+   <div><label>الوحدة</label><input id="sUnit" value="${esc(s.priceUnit)}" placeholder="للمتر / للقطعة / إجمالي"></div></div>
+   <label>تفاصيل عرض السعر</label><textarea id="sPNote" style="min-height:60px" placeholder="يشمل التركيب؟ النقل؟ مدة التوريد؟ الضمان؟">${esc(s.priceNote)}</textarea>
+   <label>تاريخ العرض</label><input id="sDate" type="date" value="${esc(s.quoteDate)}">
+   <label>الحالة</label><div class="seg" id="sSeg">${['study','chosen','rejected'].map(v=>`<button type="button" data-v="${v}" class="${draft.status===v?'on':''}" onclick="setSt('${v}')">${ST[v]}</button>`).join('')}</div>
+   <label>التقييم</label><div class="rate" id="sRate"></div>
+   <label>ملاحظات</label><textarea id="sNotes">${esc(s.notes)}</textarea>
+   <div class="hint">صور المنتجات تُضاف من زر «+ منتج» في بطاقة المورد.</div>
+   <div class="mfoot"><button class="btn main grow" onclick="saveSup()">حفظ</button>
+   ${id?`<button class="btn red" onclick="delSup('${id}')">حذف</button>`:''}<button class="btn" onclick="closeModal()">إلغاء</button></div>`);
+  drawRate();
+}
+function setSt(v){draft.status=v;document.querySelectorAll('#sSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function drawRate(){$('sRate').innerHTML=[1,2,3,4,5].map(n=>`<span class="${n<=draft.rating?'on':''}" onclick="draft.rating=(draft.rating===${n}?0:${n});drawRate()">★</span>`).join('')}
+async function drawDraftThumbs(){
+  const T=$('sThumbs');T.innerHTML=draft.photos.map(p=>`<div class="thumb" data-d="${p}"><button class="x" onclick="event.stopPropagation();rmDraftPhoto('${p}')">✕</button></div>`).join('');
+  for(const el of T.querySelectorAll('.thumb')){const u=await photoURL(el.dataset.d);if(u)el.style.backgroundImage=`url("${u}")`}
+}
+function rmDraftPhoto(p){draft.photos=draft.photos.filter(x=>x!==p);if(draft.added.includes(p)){draft.added=draft.added.filter(x=>x!==p);pDel(p)}else draft.removed.push(p);drawDraftThumbs()}
+$('fileIn').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!draft||!draft.photos)return;
+  for(const f of files){try{const b=await compress(f);const id=uid('ph');await pPut(id,{blob:b,uploaded:false});draft.photos.push(id);draft.added.push(id)}catch(err){toast('تعذر إضافة صورة')}}
+  drawDraftThumbs();
+});
+function cancelDraft(){if(draft)for(const p of draft.added)pDel(p);closeModal()}
+function queuePhotoDel(ids){if(!ids.length)return;let d=[];try{d=JSON.parse(localStorage.getItem(PDEL))||[]}catch(e){}
+  for(const id of ids){pDel(id);delete urlCache[id];if(!d.includes(id))d.push(id)}localStorage.setItem(PDEL,JSON.stringify(d))}
+function saveSup(){
+  const name=$('sName').value.trim();if(!name)return toast('اكتب اسم المورد');
+  const pv=$('sPrice').value.trim();
+  const data={itemId:$('sItem').value,name,contact:$('sContact').value.trim(),phone:$('sPhone').value.trim(),phone2:$('sPhone2').value.trim(),
+    address:$('sAddr').value.trim(),mapUrl:$('sMap').value.trim(),price:pv===''?'':+pv,priceUnit:$('sUnit').value.trim(),priceNote:$('sPNote').value.trim(),
+    quoteDate:$('sDate').value,status:draft.status,rating:draft.rating,notes:$('sNotes').value.trim(),updatedAt:now(),deleted:false};
+  if(draft.id)Object.assign(getSup(draft.id),data);else db.suppliers.push({id:uid('sp'),products:[],...data});
+  draft=null;save();closeModal();render();
+}
+function delSup(id){if(!confirm('حذف هذا المورد؟'))return;const s=getSup(id);s.deleted=true;s.updatedAt=now();
+  queuePhotoDel(allPhotos(s));draft=null;save();closeModal();render()}
+
+/* ---- products ---- */
+function editProd(sid,pid){
+  const s=getSup(sid);const p=pid?s.products.find(x=>x.id===pid):{name:'',specs:'',price:'',unit:'',chosen:false,photos:[]};
+  draft={sid,pid,photos:[...(p.photos||[])],removed:[],added:[],chosen:!!p.chosen};
+  openModal(`<h3>${pid?'تعديل المنتج':'منتج جديد'}</h3><div class="hint">المورد: <b>${esc(s.name)}</b> — البند: ${esc(getItem(s.itemId).name)}</div>
+   <label>اسم المنتج / الموديل</label><input id="pName" value="${esc(p.name)}" placeholder="مثال: باب HDF موديل 12">
+   <label>المقاس / اللون / المواصفات</label><textarea id="pSpecs" placeholder="المقاس، اللون، الخامة، الماركة…">${esc(p.specs)}</textarea>
+   <div class="two"><div><label>السعر (ج.م)</label><input id="pPrice" type="number" inputmode="decimal" value="${esc(p.price)}"></div>
+   <div><label>الوحدة</label><input id="pUnit" value="${esc(p.unit)}" placeholder="للقطعة / للمتر"></div></div>
+   <label>الاختيار</label><div class="tog ${draft.chosen?'on':''}" id="pTog" onclick="draft.chosen=!draft.chosen;this.classList.toggle('on',draft.chosen);this.lastElementChild.textContent=draft.chosen?'✓ هذا هو المنتج المختار':'اضغط لتعليمه كمنتج مختار'"><span>★</span><span>${draft.chosen?'✓ هذا هو المنتج المختار':'اضغط لتعليمه كمنتج مختار'}</span></div>
+   <label>صور المنتج</label><div class="thumbs" id="sThumbs"></div>
+   <button class="btn sm" style="margin-top:8px" onclick="$('fileIn').click()">📷 إضافة صور</button>
+   <div class="mfoot"><button class="btn main grow" onclick="saveProd()">حفظ</button>
+   ${pid?`<button class="btn red" onclick="delProd()">حذف</button>`:''}<button class="btn" onclick="cancelDraft()">إلغاء</button></div>`);
+  drawDraftThumbs();if(!pid)setTimeout(()=>$('pName').focus(),50);
+}
+function saveProd(){
+  const name=$('pName').value.trim();if(!name)return toast('اكتب اسم المنتج');
+  const s=getSup(draft.sid);const pv=$('pPrice').value.trim();
+  const data={name,specs:$('pSpecs').value.trim(),price:pv===''?'':+pv,unit:$('pUnit').value.trim(),chosen:draft.chosen,photos:draft.photos};
+  if(draft.pid)Object.assign(s.products.find(x=>x.id===draft.pid),data);else s.products.push({id:uid('pr'),...data});
+  s.updatedAt=now();queuePhotoDel(draft.removed);draft=null;save();closeModal();render();
+}
+function delProd(){if(!confirm('حذف هذا المنتج وصوره؟'))return;const s=getSup(draft.sid);const p=s.products.find(x=>x.id===draft.pid);
+  s.products=s.products.filter(x=>x.id!==draft.pid);s.updatedAt=now();queuePhotoDel([...(p.photos||[]),...draft.added]);draft=null;save();closeModal();render()}
+
+/* ---- photo viewer ---- */
+let vList=[],vIdx=0;
+async function openViewer(sid,pid,i){const p=(getSup(sid).products||[]).find(x=>x.id===pid);vList=p?p.photos||[]:[];vIdx=i;$('viewer').classList.add('open');showV()}
+async function showV(){$('vCount').textContent=(vIdx+1)+' / '+vList.length;$('vImg').src=await photoURL(vList[vIdx])||''}
+function vStep(d){if(!vList.length)return;vIdx=(vIdx+d+vList.length)%vList.length;showV()}
+function closeViewer(){$('viewer').classList.remove('open')}
+
+/* ---- settings ---- */
+function openSettings(){
+  const ls=+localStorage.getItem('karmell.suppliers.lastSync');
+  openModal(`<h3>الإعدادات والمزامنة</h3>
+   <div class="hint">البيانات تُحفظ على الجهاز وتعمل بدون إنترنت، وتُزامَن تلقائيًا مع الملف <b dir="ltr">${esc(gh.path)}</b> والصور في مجلد <b dir="ltr">${PHOTO_DIR}</b> داخل المستودع الخاص.</div>
+   <div class="two"><div><label>Owner</label><input id="cOwner" class="ltr" value="${esc(gh.owner)}"></div><div><label>Repo</label><input id="cRepo" class="ltr" value="${esc(gh.repo)}"></div></div>
+   <label>File</label><input id="cPath" class="ltr" value="${esc(gh.path)}">
+   <label>Token</label><input id="cTok" class="ltr" type="password" value="${esc(gh.token)}" placeholder="github_pat_…" autocomplete="off">
+   <div class="hint">نفس الـ Token المستخدم في تطبيق Karmell (صلاحية Contents: Read and write على KARMELL-DATA).</div>
+   <div class="row" style="margin-top:6px"><button class="btn sm" onclick="const t=$('cTok');t.type=t.type==='password'?'text':'password'">👁 إظهار/إخفاء الـ Token</button></div>
+   <div class="hint">آخر مزامنة: ${ls?new Date(ls).toLocaleString('ar-EG'):'—'}</div>
+   ${localStorage.getItem('karmell.suppliers.lastErr')?`<div class="hint" style="color:var(--red);font-weight:bold">آخر خطأ: ${esc(localStorage.getItem('karmell.suppliers.lastErr'))}</div>`:''}
+   <div class="mfoot"><button class="btn main grow" onclick="saveCfg()">حفظ ومزامنة</button><button class="btn" onclick="closeModal()">إغلاق</button></div>
+   <div class="mfoot"><button class="btn sm" onclick="exportJSON()">⬇︎ نسخة احتياطية (JSON)</button><button class="btn sm" onclick="importJSON()">⬆︎ استيراد نسخة</button></div>`);
+}
+function saveCfg(){gh={owner:$('cOwner').value.trim(),repo:$('cRepo').value.trim(),path:$('cPath').value.trim()||DEFAULT_PATH,token:$('cTok').value.trim()};
+  localStorage.setItem(CFG,JSON.stringify(gh));closeModal();sync(true)}
+function exportJSON(){const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='suppliers-KARMELL-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function importJSON(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';
+  i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.items)throw 0;db=merge(db,d);save();closeModal();render();toast('تم الاستيراد')}catch(e){toast('ملف غير صالح')}};i.click()}
+
+/* ---- start ---- */
+window.addEventListener('online',()=>sync(false));window.addEventListener('offline',()=>setBadge());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});
+render();setBadge();sync(false);
+</script>
+</body>
+</html>

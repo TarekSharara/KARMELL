@@ -32,7 +32,7 @@ main{max-width:780px;margin:0 auto;padding:14px}
 .actions button{border:0;border-radius:14px;padding:15px;font:inherit;font-size:17px;font-weight:bold;color:#fff;cursor:pointer}
 .btn-in{background:var(--green)}.btn-out{background:var(--red)}
 .tabs{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:10px}
-.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer;color:#334}
+.tabs button{flex:1;white-space:nowrap;border:0;background:none;padding:9px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer;color:#334}
 .tabs button.on{background:#fff;font-weight:bold;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
 .filters select,.filters input{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff}
@@ -132,8 +132,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .small-btns button{flex:1;padding:10px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
 #toast.show{opacity:.92}
+.xhead{display:flex;justify-content:space-between;margin:12px 0 6px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:14px;font-weight:bold;color:var(--blue)}.xhead b{direction:ltr}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px}.two>div{min-width:0}
 @media (max-width:440px){.card b{font-size:15px}.card{padding:10px 5px}.card small{font-size:12px}header button{padding:7px 8px;font-size:13px}
- .lhead,.line{grid-template-columns:1.4fr .7fr .8fr .8fr .95fr 20px}.line input{font-size:14px}}
+ .lhead,.line{grid-template-columns:.9fr 1fr .8fr 1fr 20px}.line input{font-size:14px}.line input[data-f=d]{grid-column:1/-1}.lhead div:first-child{display:none}.line{margin-bottom:12px}}
 .cmpw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cmp{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 .cmp td,.cmp th{padding:9px 10px;border-top:1px solid var(--line);border-left:1px solid var(--line);vertical-align:top;text-align:right;min-width:142px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
@@ -159,6 +162,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </header>
 
 <main>
+  <div id="allTop">
   <div class="cards">
     <div class="card c-in"><small>الوارد</small><b id="sIn">0</b></div>
     <div class="card c-out"><small>المنصرف</small><b id="sOut">0</b></div>
@@ -170,7 +174,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <div class="card c-due"><small>باقي للصنايعية</small><b id="sDue">0</b></div>
   </div>
 
-  <div class="actions">
+  </div>
+  <div class="actions" id="topActs">
     <button class="btn-in" id="addIn">+ وارد</button>
     <button class="btn-out" id="addOut">+ مصروف</button>
   </div>
@@ -179,6 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <button class="on" data-tab="items">البنود</button>
     <button data-tab="list">الحركات</button>
     <button data-tab="workers">الصنايعية</button>
+    <button data-tab="sups">الموردين</button>
   </div>
 
   <section id="tab-items">
@@ -187,7 +193,17 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 
   <section id="tab-item" hidden>
     <button class="back" id="backBtn">→ كل البنود</button>
-    <div class="ihead"><h2 id="iName"></h2><b class="amt out" id="iTot"></b></div>
+    <div class="ihead"><h2 id="iName"></h2></div>
+    <div class="cards">
+      <div class="card c-out"><small>المنصرف على البند</small><b id="iTot">0</b></div>
+      <div class="card c-mat"><small>مشتريات البند</small><b id="iMat">0</b></div>
+      <div class="card c-lab"><small>مصنعيات البند</small><b id="iLab">0</b></div>
+    </div>
+    <div class="cards" id="iDeal">
+      <div class="card c-bal"><small>الاتفاق مع الصنايعية</small><b id="iAgr">0</b></div>
+      <div class="card c-lab"><small>المدفوع من الاتفاق</small><b id="iPaid">0</b></div>
+      <div class="card c-due"><small>باقي للصنايعية</small><b id="iDue">0</b></div>
+    </div>
     <div class="list">
       <div class="kgrid" id="iKinds"></div>
       <div class="budget"><span>الميزانية التقديرية</span><input id="iBudget" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span class="sub" id="iBudgetH"></span></div>
@@ -202,6 +218,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
       <label>ارتفاع <input data-s="h" type="number" inputmode="decimal" step="any" min="0"></label>
       <label>عمق <input data-s="d" type="number" inputmode="decimal" step="any" min="0"></label></div>
     <div id="iOpts"></div></div></div>
+    <h4 class="st"><span>📐 المقاسات</span><button id="iAddM">+ مقاس</button></h4>
+    <div class="list" id="iMeas"></div>
     <h4 class="st"><span>الصنايعية في البند ده</span><button id="iAddW">+ صنايعي</button></h4>
     <div class="list" id="iWorkers"></div>
     <h4 class="st"><span>الحركات</span><button id="iAddE">+ مصروف على البند</button></h4>
@@ -227,6 +245,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <section id="tab-workers" hidden>
     <div class="list" id="workers"></div>
   </section>
+
+  <section id="tab-sups" hidden></section>
 </main>
 
 <!-- Entry dialog -->
@@ -253,6 +273,13 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     <label>الصنايعي / المحل (اختياري)</label>
     <input id="eParty" type="text" list="partyList" placeholder="مثلاً: فني التكييف، محل الأجهزة">
     <datalist id="partyList"></datalist>
+    <div id="eBuyBox" hidden>
+      <div class="two">
+        <div><label>اشترى منهم بكام؟ (اختياري)</label><input id="eBuy" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div>
+        <div><label>اشترى إيه؟</label><input id="eBuyD" type="text" placeholder="مثلاً: مواسير"></div>
+      </div>
+      <div class="note" id="eBuyN"></div>
+    </div>
   </div>
   <label>ملاحظات (اختياري)</label>
   <textarea id="eNote"></textarea>
@@ -314,6 +341,29 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   </div>
 </form></dialog>
 
+<!-- Measurement dialog -->
+<dialog id="dMeas"><form class="dlg" method="dialog" id="fMeas">
+  <h2 id="mTitle">مقاس جديد</h2>
+  <label>المكان</label><input id="mP" type="text" required placeholder="مثلاً: حيطة الشباك">
+  <div class="two">
+    <div><label>النوع</label><select id="mK"><option>مساحة</option><option>حوائط</option><option>طول</option></select></div>
+    <div><label>مقاس الخامة (اختياري)</label><input id="mS" type="text" placeholder="اختياري"></div>
+  </div>
+  <div class="two">
+    <div><label id="mLL">الطول (م)</label><input id="mL" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div id="mWB"><label>العرض (م)</label><input id="mW" type="number" inputmode="decimal" step="any" min="0"></div>
+  </div>
+  <div id="mHB"><label>الارتفاع (م)</label><input id="mH" type="number" inputmode="decimal" step="any" min="0"></div>
+  <div class="two">
+    <div><label id="mDL">خصم الباب</label><input id="mD" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div id="mNB"><label>خصم الشباك (م²)</label><input id="mN" type="number" inputmode="decimal" step="any" min="0"></div>
+  </div>
+  <label>ملاحظات (اختياري)</label><input id="mT" type="text">
+  <div class="note" id="mR"></div>
+  <div class="btns"><button type="submit" class="primary">حفظ</button><button type="button" class="ghost" id="mCancel">إلغاء</button></div>
+  <div class="btns" id="mDelB"><button type="button" class="danger" id="mDel">حذف المقاس</button></div>
+</form></dialog>
+
 <!-- Settings dialog -->
 <dialog id="dSet"><form class="dlg" method="dialog" id="fSet">
   <h2>الإعدادات</h2>
@@ -371,7 +421,7 @@ const seed=()=>JSON.parse(document.getElementById('seed').textContent);
 
 function norm(d){
   d.meta=d.meta||{title:'حساب التجهيز',currency:'ج.م',updatedAt:0};if(!d.meta.kinds)d.meta.kinds=DEF_MK.slice();
-  d.items=d.items||[];d.workers=d.workers||[];d.entries=d.entries||[];d.options=d.options||[];
+  d.items=d.items||[];d.workers=d.workers||[];d.entries=d.entries||[];d.options=d.options||[];d.meas=d.meas||[];
   // first Karmell version had finishing items (i1..i16): drop the ones never used, then add the new list
   const used=i=>d.entries.some(e=>!e.deleted&&e.item===i.id)||d.workers.some(w=>!w.deleted&&w.item===i.id)||i.budget||(i.points||[]).length;
   if(d.items.some(i=>/^i\d+$/.test(i.id))){
@@ -410,6 +460,7 @@ const money=(n,cls)=>`<span class="amt ${cls||''}"><bdi>${fmt(n)}</bdi></span>`;
 /* worker math */
 const agreed=w=>sum(w.lines||[],l=>(+l.q||0)*(+l.r||0));
 const wPays=w=>live().filter(e=>e.type==='out'&&e.item===w.item&&e.kind==='مصنعية'&&(e.party||'').trim()===w.name.trim());
+const wBuys=w=>live().filter(e=>isMat(e)&&e.item===w.item&&(e.party||'').trim()===w.name.trim()&&(e.buy||(e.note||'').startsWith('مشتريات من فلوس')));
 const paid=w=>sum(wPays(w),e=>e.amount);
 
 /* ================= Render ================= */
@@ -426,7 +477,7 @@ function render(){
   $('sDue').textContent=fmt(sum(workers(),w=>{const a=agreed(w);return a?Math.max(a-paid(w),0):0}));
   fillFilters();renderItems(O);renderList(L);renderWorkers($('workers'),workers());
   if(curItem&&tab==='item')renderItem();
-  updateSyncUI();
+  showTop();updateSyncUI();
 }
 function kindBar(rows,total){
   if(!total)return '';
@@ -478,6 +529,7 @@ function renderList(L){
   $('fSum').innerHTML=`<span>عدد الحركات: <b>${rows.length}</b></span><span>وارد: <b style="color:var(--green)">${fmt(ti)}</b></span><span>منصرف: <b style="color:var(--red)">${fmt(too)}</b></span>`;
   $('list').innerHTML=rows.length?groupByDay(rows,true):`<div class="empty">${L.length?'لا توجد نتائج':'لسه مفيش حركات'}</div>`;
 }
+function lineRows(w,x){return (w.lines||[]).map((l,ix)=>!!l.x!==x?'':`<div class="line" data-ix="${ix}"><input data-f="d" value="${esc(l.d)}" placeholder="${l.x?'اكتب العمل الإضافي':'مثلاً: تركيب سخان'}"><input data-f="q" type="number" inputmode="decimal" step="any" value="${l.q||''}" placeholder="1"><input data-f="u" value="${esc(l.u||'')}" placeholder="عدد"><input data-f="r" type="number" inputmode="decimal" step="any" value="${l.r||''}" placeholder="0"><div class="t" id="lt-${w.id}-${ix}">${fmt((+l.q||0)*(+l.r||0))}</div><button type="button" class="x" data-delline>×</button></div>`).join('')}
 function renderWorkers(box,W,noAdd){
   const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id));
   const ae=document.activeElement;if(box.contains(ae)&&ae.tagName==='INPUT')return;
@@ -489,9 +541,11 @@ function renderWorkers(box,W,noAdd){
       <div>${!a?'الباقي':b>0?'باقي له':b<0?'زيادة معاه':'خالص'}<b style="color:${!a?'#999':b>0?'var(--red)':b<0?'var(--green)':'var(--bal)'}">${a?fmt(Math.abs(b)):'—'}</b></div></div></summary>
       <div class="wbody">
         <div class="lhead"><div>بيان الاتفاق</div><div>الكمية</div><div>الوحدة</div><div>السعر</div><div>الإجمالي</div><div></div></div>
-        ${(w.lines||[]).map((l,ix)=>`<div class="line" data-ix="${ix}"><input data-f="d" value="${esc(l.d)}" placeholder="مثلاً: تركيب سخان"><input data-f="q" type="number" inputmode="decimal" step="any" value="${l.q||''}" placeholder="1"><input data-f="u" value="${esc(l.u||'')}" placeholder="عدد"><input data-f="r" type="number" inputmode="decimal" step="any" value="${l.r||''}" placeholder="0"><div class="t" id="lt-${w.id}-${ix}">${fmt((+l.q||0)*(+l.r||0))}</div><button type="button" class="x" data-delline>×</button></div>`).join('')}
-        <div class="wtools"><button type="button" data-addline>+ سطر في الاتفاق</button><button type="button" data-pay>+ دفعة مصنعية</button></div>
+        ${lineRows(w,false)}
+        ${(w.lines||[]).some(l=>l.x)?`<div class="xhead"><span>أعمال إضافية</span><b>${fmt(sum(w.lines.filter(l=>l.x),l=>(+l.q||0)*(+l.r||0)))}</b></div>${lineRows(w,true)}`:''}
+        <div class="wtools"><button type="button" data-addline>+ سطر في الاتفاق</button><button type="button" data-addx>+ عمل إضافي</button><button type="button" data-pay>+ دفعة مصنعية</button></div>
         ${w.note!=null?`<input data-f="note" value="${esc(w.note||'')}" placeholder="ملاحظة" style="width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit">`:''}
+        ${wBuys(w).length?`<div class="note">استلم <b>${fmt(p+sum(wBuys(w),e=>e.amount))}</b> − اشترى خامات <b>${fmt(sum(wBuys(w),e=>e.amount))}</b> = مصنعية <b>${fmt(p)}</b></div>`:''}
         <div class="pays">${P.length?P.map(e=>entryRow(e,false)).join(''):'<div class="empty" style="padding:12px">مفيش دفعات مصنعية مسجلة باسمه في البند ده</div>'}</div>
         <div class="wtools"><button type="button" data-editw>✎ تعديل البيانات</button><button type="button" class="dl" data-delw>حذف الصنايعي</button></div>
       </div></details>`}).join(''):'<div class="empty" style="padding:16px">مفيش صنايعية لسه</div>')
@@ -503,13 +557,16 @@ function renderItem(){
   const up=i.parent&&itemById(i.parent);$('backBtn').textContent='→ '+(up?up.name:'كل البنود');
   $('iSubBox').hidden=!isGroup(i)&&!K.length;
   $('iSubs').innerHTML=K.length?K.map(x=>itemRow(x,R)).join(''):'';$('iSubs').hidden=!K.length;
-  $('iName').textContent=itemName(i.id);$('iTot').innerHTML=`<bdi>${fmt(t)}</bdi> ${esc(cur())}`;
+  $('iName').textContent=itemName(i.id);$('iTot').textContent=fmt(t);
   const m={};R.forEach(e=>m[e.kind]=(m[e.kind]||0)+e.amount);
   const ks=KINDS().filter(k=>m[k]),mt=sum(R.filter(isMat),e=>e.amount);
-  $('iKinds').innerHTML=ks.length?`<div style="background:#fffbeb"><b>إجمالي المشتريات</b><b><bdi>${fmt(mt)}</bdi></b></div><div style="background:#faf5ff"><b>المصنعية</b><b><bdi>${fmt(m[LAB]||0)}</bdi></b></div>`+ks.filter(k=>k!==LAB).map(k=>`<div><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${kcol(k)}"></i> ${k}</span><b><bdi>${fmt(m[k])}</bdi></b></div>`).join(''):'<div style="grid-column:1/3;color:var(--muted)">لسه مفيش مصروفات</div>';
+  const AW=workers().filter(w=>F.includes(w.item)&&agreed(w));
+  $('iMat').textContent=fmt(mt);$('iLab').textContent=fmt(m[LAB]||0);$('iDeal').hidden=!AW.length;
+  $('iAgr').textContent=fmt(sum(AW,agreed));$('iPaid').textContent=fmt(sum(AW,paid));$('iDue').textContent=fmt(sum(AW,w=>Math.max(agreed(w)-paid(w),0)));
+  $('iKinds').innerHTML=ks.length?ks.filter(k=>k!==LAB).map(k=>`<div><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${kcol(k)}"></i> ${k}</span><b><bdi>${fmt(m[k])}</bdi></b></div>`).join(''):'<div style="grid-column:1/3;color:var(--muted)">لسه مفيش مصروفات</div>';
   if(document.activeElement!==$('iBudget'))$('iBudget').value=i.budget||'';
   const b=(+i.budget||0)+sum(K,x=>x.budget);$('iBudgetH').textContent=b?(t<=b?'باقي '+fmt(b-t):'زيادة '+fmt(t-b)):'';
-  renderPoints(i);renderOpts(i);
+  renderPoints(i);renderOpts(i);renderMeas(i);
   renderWorkers($('iWorkers'),workers().filter(w=>F.includes(w.item)),true);
   $('iList').innerHTML=R.length?groupByDay(R,K.length>0):'<div class="empty">مفيش حركات في البند ده</div>';
 }
@@ -520,6 +577,29 @@ function renderPoints(i){
   box.innerHTML=P.length?[...P.filter(p=>!p.done),...P.filter(p=>p.done)].map(p=>`<div class="pt${p.done?' done':''}" data-pid="${p.id}"><input type="checkbox"${p.done?' checked':''}><textarea rows="1" placeholder="اكتب الملاحظة… (مثلاً: قياس مكان السخان قبل الشراء)">${esc(p.t)}</textarea><button type="button" class="x" title="حذف">×</button></div>`).join('')
     :'<div class="empty" style="padding:14px">مفيش ملاحظات — اضغط «+ ملاحظة» واكتب اللي بتخطط له أو عايز تراعيه في البند ده</div>';
 }
+/* المقاسات */
+const measOf=id=>db.meas.filter(m=>!m.deleted&&m.item===id).sort((a,b)=>(a.o||0)-(b.o||0));
+const mGross=m=>m.k==='طول'?+m.l||0:m.k==='حوائط'?((+m.l||0)+(+m.w||0))*2*(+m.h||0):(+m.l||0)*(+m.w||0);
+const mNet=m=>Math.max(mGross(m)-(+m.d||0)-(m.k==='طول'?0:+m.n||0),0);
+const mU=m=>m.k==='طول'?'م':'م²';
+const mSum=M=>{const g=new Map();M.forEach(m=>{const k=m.k+(m.s?' '+m.s:'');const o=g.get(k)||{k,u:mU(m),q:0};o.q+=mNet(m);g.set(k,o)});return [...g.values()]};
+function renderMeas(i){
+  const M=measOf(i.id);
+  $('iMeas').innerHTML=M.length?`<details class="wk"${$('iMeas').querySelector('details[open]')?' open':''}><summary><div class="wtop"><span class="nm">${M.length} مقاس</span></div><div class="sub" style="margin-top:6px;line-height:1.9">${mSum(M).map(o=>`${esc(o.k)}: <b><bdi class="n">${fmt(o.q)}</bdi> ${o.u}</b>`).join('<br>')}</div></summary>
+    ${M.map(m=>`<div class="row" data-mid="${m.id}"><div class="txt"><div>${esc(m.p)}</div><span class="chip k">${esc(m.k)}${m.s?' '+esc(m.s):''}</span><div class="sub"><bdi class="n">${[m.l,m.k==='طول'?0:m.w,m.k==='حوائط'?m.h:0].filter(x=>+x).join(' × ')}</bdi>${+m.d?' · باب −'+fmt(+m.d):''}${m.k!=='طول'&&+m.n?' · شباك −'+fmt(+m.n):''}${m.t?' · '+esc(m.t):''}</div></div><div class="amt"><bdi>${fmt(mNet(m))}</bdi> <span class="sub">${mU(m)}</span></div></div>`).join('')}</details>`
+    :'<div class="empty" style="padding:14px">مفيش مقاسات في البند ده</div>';
+}
+let editM=null;
+const mForm=()=>({p:$('mP').value.trim(),k:$('mK').value,s:$('mS').value.trim(),l:+$('mL').value||0,w:+$('mW').value||0,h:+$('mH').value||0,d:+$('mD').value||0,n:+$('mN').value||0,t:$('mT').value.trim()});
+function mLive(){const m=mForm(),z=m.k==='طول';$('mWB').hidden=$('mNB').hidden=z;$('mHB').hidden=m.k!=='حوائط';$('mLL').textContent=z?'الطول (م)':'الطول (م)';$('mDL').textContent=z?'خصم عرض الباب (م)':'خصم الباب (م²)';$('mR').innerHTML='الصافي بعد الخصم: <b>'+fmt(mNet(m))+' '+mU(m)+'</b>'}
+function openMeas(id){editM=id;const m=id?db.meas.find(x=>x.id===id):{k:'مساحة'};$('mTitle').textContent=id?'تعديل المقاس':'مقاس جديد';
+  $('mK').value=m.k;for(const [f,k] of [['mP','p'],['mS','s'],['mL','l'],['mW','w'],['mH','h'],['mD','d'],['mN','n'],['mT','t']])$(f).value=m[k]||'';
+  $('mDelB').hidden=!id;mLive();$('dMeas').showModal()}
+$('fMeas').addEventListener('input',mLive);$('mCancel').onclick=()=>$('dMeas').close();$('iAddM').onclick=()=>openMeas(null);
+$('iMeas').onclick=ev=>{const x=ev.target.closest('[data-mid]');if(x)openMeas(x.dataset.mid)};
+$('fMeas').onsubmit=ev=>{const m=mForm();if(!m.p||!mGross(m)){ev.preventDefault();toast('اكتب المكان والأبعاد');return}
+  if(editM)Object.assign(db.meas.find(x=>x.id===editM),m,{updatedAt:now()});else db.meas.push({id:uid(),item:curItem,o:now(),deleted:false,...m,updatedAt:now()});save();toast('تم الحفظ')};
+$('mDel').onclick=()=>{if(!confirm('حذف المقاس ده؟'))return;const m=db.meas.find(x=>x.id===editM);m.deleted=true;m.updatedAt=now();$('dMeas').close();save()};
 function ptOf(el){const r=el.closest('.pt'),i=itemById(curItem);return r&&i&&{i,p:(i.points||[]).find(x=>x.id===r.dataset.pid)}}
 $('iAddP').onclick=()=>{const i=itemById(curItem);i.points=i.points||[];const p={id:uid(),t:'',done:false};i.points.push(p);i.updatedAt=now();persist();
   renderPoints(i);const ta=document.querySelector(`.pt[data-pid="${p.id}"] textarea`);if(ta)ta.focus()};
@@ -531,12 +611,20 @@ $('iPts').addEventListener('click',ev=>{if(!ev.target.classList.contains('x'))re
 $('iPts').addEventListener('focusout',()=>setTimeout(()=>{if(!$('iPts').contains(document.activeElement)){const i=itemById(curItem);
   if(i&&(i.points||[]).some(p=>!p.t.trim())){i.points=i.points.filter(p=>p.t.trim());i.updatedAt=now();persist()}render()}},150));
 
+/* الأرقام العامة للشقة تختفي لما يكون في بند مختار */
+function showTop(){const one=tab==='item'||(tab==='list'&&!!$('fItem').value);const s=tab==='sups';$('allTop').hidden=one||s;$('topActs').hidden=tab==='item'||s}
+
+/* الموردين: نفس بيانات أبلكيشن الموردين (suppliers.json) */
+function fitSups(){const f=$('supFrame');if(f)f.style.height=Math.max(320,innerHeight-$('tab-sups').getBoundingClientRect().top-scrollY-8)+'px'}
+function openSups(){if(!$('supFrame'))$('tab-sups').innerHTML='<iframe id="supFrame" src="suppliers.html" title="الموردين" style="display:block;width:100%;border:0;border-radius:14px"></iframe>';scrollTo(0,0);fitSups()}
+addEventListener('resize',fitSups);
+
 /* ================= Tabs ================= */
 function switchTab(t){
   tab=t;const main=t==='item'?'items':t;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===main));
-  ['items','item','list','workers'].forEach(x=>$('tab-'+x).hidden=x!==t);
-  if(t==='item')renderItem();
+  ['items','item','list','workers','sups'].forEach(x=>$('tab-'+x).hidden=x!==t);
+  showTop();if(t==='item')renderItem();if(t==='sups')openSups();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curItem=null;switchTab(b.dataset.tab);scrollTo(0,0)});
 $('backBtn').onclick=()=>{const i=itemById(curItem);if(i&&i.parent){openItem(i.parent);return}curItem=null;switchTab('items')};
@@ -558,7 +646,7 @@ $('iDel').onclick=()=>{const i=itemById(curItem);
   if(live().some(e=>e.item===i.id)){toast('البند ده فيه حركات — انقلها لبند تاني الأول');return}
   if(!confirm('حذف بند «'+i.name+'»؟'))return;i.deleted=true;i.updatedAt=now();
   workers().filter(w=>w.item===i.id).forEach(w=>{w.deleted=true;w.updatedAt=now()});optsOf(i.id).forEach(o=>{o.deleted=true;o.updatedAt=now()});save();if(i.parent)openItem(i.parent);else{curItem=null;switchTab('items')}};
-['fType','fItem','fKind','fFrom','fTo'].forEach(i=>$(i).onchange=()=>renderList(live()));$('fText').oninput=()=>renderList(live());
+['fType','fItem','fKind','fFrom','fTo'].forEach(i=>$(i).onchange=()=>{renderList(live());showTop()});$('fText').oninput=()=>renderList(live());
 ['list','iList'].forEach(id=>$(id).onclick=ev=>{const r=ev.target.closest('.row');if(r)openEntry(null,r.dataset.id)});
 
 /* ================= Workers ================= */
@@ -567,7 +655,7 @@ function onWorkerInput(ev){
   const i=ev.target,w=workerOf(i);if(!w||!i.dataset.f)return;
   if(i.dataset.f==='note'){w.note=i.value}
   else{const ln=i.closest('.line');if(!ln)return;const l=w.lines[+ln.dataset.ix];const f=i.dataset.f;l[f]=(f==='q'||f==='r')?(parseFloat(i.value)||0):i.value;
-    const t=$(`lt-${w.id}-${ln.dataset.ix}`);if(t)t.textContent=fmt((+l.q||0)*(+l.r||0));}
+    const t=ln.querySelector('.t');if(t)t.textContent=fmt((+l.q||0)*(+l.r||0));}
   w.updatedAt=now();clearTimeout(onWorkerInput.t);onWorkerInput.t=setTimeout(persist,600);
 }
 function onWorkerBlur(ev){if(ev.target.tagName==='INPUT'&&workerOf(ev.target))setTimeout(()=>{if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('details.wk')))render()},150)}
@@ -575,6 +663,8 @@ function onWorkerClick(ev){
   const t=ev.target;
   if(t.hasAttribute('data-addw')){openWorker(null,null);return}
   const w=workerOf(t);if(!w)return;
+  if(t.hasAttribute('data-addx')){const box=t.closest('#workers,#iWorkers');w.lines=w.lines||[];w.lines.push({d:'',q:1,u:'مقطوعية',r:0,x:true});w.updatedAt=now();save();
+    const n=box.querySelector(`details[data-id="${w.id}"] .line[data-ix="${w.lines.length-1}"] input`);if(n)n.focus();return}
   if(t.hasAttribute('data-addline')){w.lines=w.lines||[];w.lines.push({d:'',q:1,u:'مقطوعية',r:0});w.updatedAt=now();save();return}
   if(t.hasAttribute('data-delline')){w.lines.splice(+t.closest('.line').dataset.ix,1);w.updatedAt=now();save();return}
   if(t.hasAttribute('data-pay')){openEntry('out',null,{item:w.item,kind:'مصنعية',party:w.name,desc:'دفعة من حـ/'+w.name});return}
@@ -673,8 +763,16 @@ $('oDel').onclick=()=>{if(!confirm('حذف العرض ده؟'))return;const o=db
 let editId=null,eType='out',eKind='أجهزة';
 function setType(t){eType=t;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   $('eOutBox').hidden=t!=='out';$('eDescL').textContent=t==='out'?'البيان (اتصرف على إيه)':'البيان (منين)';
-  $('eDesc').placeholder=t==='out'?'مثلاً: سخان غاز ١٠ لتر':'مثلاً: نقدا من طارق / سحب من بنك مصر';}
-function setKind(k){eKind=k;document.querySelectorAll('#eKinds button,#eLab button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+  $('eDesc').placeholder=t==='out'?'مثلاً: سخان غاز ١٠ لتر':'مثلاً: نقدا / سحب من البنك';buyUI()}
+function buyUI(){
+  $('eBuyBox').hidden=!(eType==='out'&&eKind===LAB);
+  const a=parseFloat($('eAmt').value)||0,b=parseFloat($('eBuy').value)||0;
+  $('eBuyN').innerHTML=b>0&&!$('eParty').value.trim()?'<b style="color:var(--red)">اكتب اسم الصنايعي فوق علشان تقدر تحفظ</b>':b>0?(b<a?`هيتسجل: مصنعية <b>${fmt(a-b)}</b> + خامات <b>${fmt(b)}</b>`:'<span style="color:var(--red)">المشتريات لازم تكون أقل من المبلغ</span>'):'لو الصنايعي اشترى حاجة من المبلغ ده، اكتب قيمتها هنا وهتتسجل خامات لوحدها ومش هتتخصم من حقه.';
+}
+/* لو البند فيه صنايعي واحد بس، اكتب اسمه لوحده */
+function autoParty(){if(eType!=='out'||eKind!==LAB||$('eParty').value.trim())return;const n=[...new Set(workers().filter(w=>w.item===$('eItem').value).map(w=>w.name))];if(n.length===1)$('eParty').value=n[0]}
+$('eAmt').oninput=$('eParty').oninput=buyUI;$('eBuy').oninput=()=>{autoParty();buyUI()};
+function setKind(k){eKind=k;document.querySelectorAll('#eKinds button,#eLab button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));buyUI()}
 function fillKinds(){
   $('eLab').innerHTML=`<button type="button" data-k="${LAB}">${LAB}</button>`;
   $('eKinds').innerHTML=matKinds().map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')+'<button type="button" data-new style="border-style:dashed;color:var(--blue)">+ بيان جديد</button>';
@@ -682,7 +780,7 @@ function fillKinds(){
 const onKind=ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-new')){const n=(prompt('اسم النوع الجديد تحت المشتريات (مثلاً: أدوات، رسوم):')||'').trim();if(!n||n===LAB)return;
     if(!db.meta.kinds.includes(n)){db.meta.kinds.push(n);db.meta.updatedAt=now();localStorage.setItem(KEY,JSON.stringify(db))}fillKinds();setKind(n);return}
-  setKind(b.dataset.k)};
+  setKind(b.dataset.k);autoParty()};
 $('eKinds').onclick=onKind;$('eLab').onclick=onKind;
 function fillItems(v){
   $('eItem').innerHTML=items().map(i=>`<option value="${i.id}">${esc(itemName(i.id))}</option>`).join('')+'<option value="__new">+ بند جديد...</option>';
@@ -698,13 +796,17 @@ function openEntry(type,id,pre){
   $('eTitle').textContent=e?'تعديل الحركة':type==='in'?'وارد جديد':'مصروف جديد';
   $('eAmt').value=e?e.amount:(pre.amount||'');$('eDate').value=e?e.date:today();$('eDesc').value=e?e.desc:(pre.desc||'');
   $('eParty').value=e?(e.party||''):(pre.party||'');$('eNote').value=e?(e.note||''):'';
+  $('eBuy').value='';$('eBuyD').value='';buyUI();
   $('eDelBox').hidden=!e;$('dEntry').showModal();if(!e)setTimeout(()=>$('eAmt').focus(),50);
 }
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setType(b.dataset.t));
-$('eItem').onchange=()=>{$('eNewItem').hidden=$('eItem').value!=='__new';if(!$('eNewItem').hidden)$('eNewItem').focus()};
+$('eItem').onchange=()=>{$('eNewItem').hidden=$('eItem').value!=='__new';if(!$('eNewItem').hidden)$('eNewItem').focus();else{autoParty();buyUI()}};
 $('fEntry').onsubmit=ev=>{
   const amount=parseFloat($('eAmt').value);
   if(!(amount>0)){ev.preventDefault();toast('اكتب المبلغ');return}
+  const buy=eType==='out'&&eKind===LAB?parseFloat($('eBuy').value)||0:0;
+  if(buy<0||(buy&&buy>=amount)){ev.preventDefault();toast('المشتريات لازم تكون أقل من المبلغ');return}
+  if(buy&&!$('eParty').value.trim()){ev.preventDefault();toast('اكتب اسم الصنايعي');$('eParty').focus();return}
   let item='',kind='',party='';
   if(eType==='out'){
     if($('eItem').value==='__new'){const n=$('eNewItem').value.trim();if(!n){ev.preventDefault();toast('اكتب اسم البند');return}item=newItem(n).id}
@@ -714,6 +816,11 @@ $('fEntry').onsubmit=ev=>{
   const data={type:eType,amount,date:$('eDate').value||today(),desc:$('eDesc').value.trim(),item,kind,party,note:$('eNote').value.trim(),updatedAt:now()};
   if(editId)Object.assign(db.entries.find(x=>x.id===editId),data);
   else db.entries.push({id:uid(),createdAt:now(),deleted:false,...data});
+  if(buy){
+    const bd=$('eBuyD').value.trim()||'مشتريات',en=editId?db.entries.find(x=>x.id===editId):db.entries[db.entries.length-1];
+    en.amount=Math.round((amount-buy)*100)/100;en.note=[data.note,`من ${fmt(amount)}: منها ${bd} ${fmt(buy)} متسجلة خامات`].filter(Boolean).join(' · ');
+    db.entries.push({id:uid(),createdAt:now(),deleted:false,type:'out',amount:buy,date:data.date,desc:bd,item,kind:matKinds().includes('خامات')?'خامات':matKinds()[0],party,note:'مشتريات من فلوس '+party,buy:true,updatedAt:now()});
+  }
   save();toast('تم الحفظ');
 };
 $('eCancel').onclick=()=>$('dEntry').close();
@@ -837,7 +944,7 @@ function exportExcel(){
   S.push([],[TL('الوارد'),TN(`'الوارد'!C${vn+1}`,tin)],[TL('المنصرف'),TN(`'المصروفات'!F${gn+1}`,tout)],[{v:'الرصيد',s:8},{f:`B${S.length+2}-B${S.length+3}`,v:tin-tout,s:9}]);
   // الصنايعية
   const A=[[H('الصنايعي'),H('البيان'),H('الكمية'),H('الوحدة'),H('السعر'),H('الإجمالي')]];
-  W.forEach(w=>(w.lines||[]).forEach(l=>{const r=A.length+1;A.push([T(w.name+' · '+itemName(w.item)),T(l.d),N(l.q),T(l.u),N(l.r),{f:`C${r}*E${r}`,v:(+l.q||0)*(+l.r||0),s:3}])}));
+  W.forEach(w=>(w.lines||[]).forEach(l=>{const r=A.length+1;A.push([T(w.name+' · '+itemName(w.item)),T((l.x?'إضافي: ':'')+(l.d||'')),N(l.q),T(l.u),N(l.r),{f:`C${r}*E${r}`,v:(+l.q||0)*(+l.r||0),s:3}])}));
   const an=Math.max(A.length,2);
   const K=[[H('الصنايعي'),H('الصنعة'),H('البند'),H('الاتفاق'),H('المدفوع مصنعية'),H('الباقي له')]];
   W.forEach(w=>{const r=K.length+1,key=w.name+' · '+itemName(w.item),a=agreed(w),p=paid(w);
@@ -847,6 +954,8 @@ function exportExcel(){
   IT.forEach(it=>(it.points||[]).filter(p=>p.t.trim()).forEach(p=>PT.push([T(itemName(it.id)),T(p.t),T(p.done?'تم':'')])));
   const CP=[[H('البند'),H('الماركة والموديل'),H('عرض سم'),H('ارتفاع سم'),H('عمق سم'),H('المواصفات'),H('السعر'),H('تركيب ونقل'),H('الإجمالي'),H('تاريخ السعر'),H('الضمان'),H('المورد'),H('الموبايل'),H('التليفون'),H('ملاحظات'),H('الاختيار'),H('لينك')]];
   IT.forEach(it=>optsOf(it.id).forEach(o=>{const r=CP.length+1;CP.push([T(itemName(it.id)),T(o.name),N(o.w),N(o.h),N(o.d),T(o.spec),N(o.price),N(o.extra),{f:`G${r}+H${r}`,v:optTot(o),s:3},D(o.pdate),T(o.war),T(o.shop),T(o.mob),T(o.phone),T(o.note),T(o.chosen?'✓':''),T(o.link)])}));
+  const MS=[[H('البند'),H('المكان'),H('النوع'),H('مقاس الخامة'),H('طول'),H('عرض'),H('ارتفاع'),H('خصم باب'),H('خصم شباك'),H('الصافي'),H('الوحدة'),H('ملاحظات')]];
+  IT.forEach(it=>measOf(it.id).forEach(m=>{const r=MS.length+1;MS.push([T(itemName(it.id)),T(m.p),T(m.k),T(m.s),N(m.l),N(m.w),N(m.h),N(m.d),N(m.n),{f:`IF(C${r}="طول",E${r}-H${r},IF(C${r}="حوائط",(E${r}+F${r})*2*G${r},E${r}*F${r})-H${r}-I${r})`,v:mNet(m),s:3},T(mU(m)),T(m.t)])}));
   const book=xlBook([
     {name:'الملخص',cols:[20,...KS.map(()=>13),15,15,14,13],rows:S,freeze:1},
     {name:'المصروفات',cols:[12,34,16,14,20,13,28],rows:G,freeze:1},
@@ -854,7 +963,8 @@ function exportExcel(){
     {name:'الصنايعية',cols:[16,14,16,14,16,14],rows:K,freeze:1},
     {name:'الاتفاقات',cols:[26,26,10,12,12,14],rows:A,freeze:1},
     {name:'الملاحظات',cols:[18,60,8],rows:PT,freeze:1},
-    {name:'المقارنات',cols:[16,30,9,9,9,44,12,12,12,12,14,18,16,16,40,9,40],rows:CP,freeze:1}]);
+    {name:'المقارنات',cols:[16,30,9,9,9,44,12,12,12,12,14,18,16,16,40,9,40],rows:CP,freeze:1},
+    {name:'المقاسات',cols:[16,20,10,12,9,9,9,10,10,10,9,30],rows:MS,freeze:1}]);
   const a=document.createElement('a');a.href=URL.createObjectURL(book);a.download=`${db.meta.title||'حساب التجهيز'} ${today()}.xlsx`.replace(/[·\/\\:*?"<>|]/g,'-');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 $('xlBtn').onclick=$('expXl').onclick=()=>{try{exportExcel()}catch(e){toast('خطأ في التصدير: '+e.message)}};
@@ -876,7 +986,7 @@ function merge(a,b){
   const mt={...((b.meta&&(b.meta.updatedAt||0)>(a.meta.updatedAt||0))?b.meta:a.meta)};
   mt.kinds=[...new Set([...(a.meta.kinds||[]),...((b.meta&&b.meta.kinds)||[])])];
   return {meta:mt,
-    items:mergeById(a.items,b.items),workers:mergeById(a.workers,b.workers),entries:mergeById(a.entries,b.entries),options:mergeById(a.options,b.options)};
+    items:mergeById(a.items,b.items),workers:mergeById(a.workers,b.workers),entries:mergeById(a.entries,b.entries),options:mergeById(a.options,b.options),meas:mergeById(a.meas,b.meas)};
 }
 const b64enc=s=>{const by=new TextEncoder().encode(s);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
 const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -906,7 +1016,7 @@ async function api(method,body){
   return fetch(url+(method==='GET'?'?t='+now():''),{method,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
 }
 const byId=a=>[...(a||[])].sort((x,y)=>x.id<y.id?-1:1);
-const sortAll=d=>({meta:d.meta,items:byId(d.items),workers:byId(d.workers),entries:byId(d.entries),options:byId(d.options)});
+const sortAll=d=>({meta:d.meta,items:byId(d.items),workers:byId(d.workers),entries:byId(d.entries),options:byId(d.options),meas:byId(d.meas||[])});
 async function sync(manual){
   if(!configured()){if(manual){toast('اضبط إعدادات GitHub الأول');$('setBtn').click()}updateSyncUI();return}
   if(!navigator.onLine){updateSyncUI();if(manual)toast('مفيش نت — البيانات محفوظة على الجهاز وهتترفع لما النت يرجع');return}
@@ -937,7 +1047,8 @@ addEventListener('online',()=>sync());addEventListener('offline',updateSyncUI);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 
 /* ================= misc ================= */
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2500)}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.appendChild($('toast'))}));
+let tt;function toast(m){const t=$('toast');(document.querySelector('dialog[open]')||document.body).appendChild(t);t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2500)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();sync();
 </script>

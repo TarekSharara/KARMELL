@@ -353,6 +353,14 @@ function saveItem(id){
   else{const mx=Math.max(0,...db.items.map(i=>i.order||0));db.items.push({id:uid('it'),name,notes:$('fNotes').value.trim(),order:mx+1,updatedAt:now(),deleted:false})}
   save();closeModal();render();
 }
+// called by index.html when a new supplier is typed inside a need
+function supplierItems(){return items()}
+function addSupplier(itemId,itemName,name,phone){
+  let it=getItem(itemId);
+  if(!it||it.deleted){it={id:uid('it'),name:itemName,notes:'',order:Math.max(0,...db.items.map(i=>i.order||0))+1,updatedAt:now(),deleted:false};db.items.push(it)}
+  const s={id:uid('sp'),products:[],itemId:it.id,name,contact:'',phone,phone2:'',address:'',mapUrl:'',price:'',priceUnit:'',priceNote:'',quoteDate:'',status:'study',rating:0,notes:'',updatedAt:now(),deleted:false};
+  db.suppliers.push(s);save();render();return s;
+}
 function moveItem(id,d){
   const list=items();const i=list.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=list.length)return;
   list.forEach((x,k)=>{if(x.order!==k+1){x.order=k+1;x.updatedAt=now()}});

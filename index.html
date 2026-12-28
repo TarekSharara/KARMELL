@@ -159,6 +159,7 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 .row.nrow .txt>div:first-child{white-space:normal;overflow-wrap:anywhere}
 .nrow.done .txt>div:first-child{text-decoration:line-through;color:var(--muted)}
 .nrow .txt a{display:inline-block;margin:6px 0 0 6px;padding:5px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--blue);text-decoration:none;font-size:13px}
+#nList .day{font-weight:bold;font-size:15px;color:var(--blue)}
 .chip.u{background:#fdecea;color:var(--red)}
 .ndone{margin-top:12px}.ndone summary{padding:12px 14px;cursor:pointer;font-weight:bold;color:var(--muted)}
 .dlg label.ck{display:flex;align-items:center;gap:8px;color:#111;font-size:16px;margin-top:14px}
@@ -848,7 +849,8 @@ function needRow(n,showItem){const sp=needSup(n);return `<div class="row nrow${n
   <div class="txt"><div>${esc(n.name)}</div>${n.urgent&&!n.done?'<span class="chip u">مستعجل</span>':''}${n.qty?`<span class="chip k">${esc(n.qty)}</span>`:''}${showItem&&needItem(n)?`<span class="chip">${esc(itemName(n.item))}</span>`:''}${n.done&&n.other?`<span class="chip p">اتشرى من: ${esc(n.other)}</span>`:sp?`<span class="chip p">🏪 ${esc(sp.name)}</span>`:''}${n.note?`<div class="sub">${esc(n.note)}</div>`:''}${sp&&!n.done?`<div>${supLinks(sp)}</div>`:''}</div>
   ${+n.price?`<div class="amt"><bdi>${fmt(n.price)}</bdi></div>`:''}</div>`}
 function renderNeeds(){
-  const q=$('nQItem'),v=q.value;q.innerHTML=needOpts();q.value=[...q.options].some(o=>o.value===v)?v:'';
+  // leave the list alone when nothing changed: replacing it while it is open on the phone loses the choice
+  const q=$('nQItem'),v=q.value,h=needOpts().replace('بدون بند','اختار البند…');if(q._h!==h){q.innerHTML=q._h=h;q.value=[...q.options].some(o=>o.value===v)?v:''}
   const A=needs(),P=A.filter(n=>!n.done).sort((a,b)=>(!!b.urgent-!!a.urgent)||(a.createdAt||0)-(b.createdAt||0)),D=A.filter(n=>n.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   $('nSum').innerHTML=`<span>المطلوب: <b>${P.length}</b></span><span>التكلفة المتوقعة: <b>${fmt(sum(P,n=>n.price))}</b> ${esc(cur())}</span>`;
   $('nList').innerHTML=['',...items().map(i=>i.id)].map(id=>{const R=P.filter(n=>needItem(n)===id);
@@ -1183,6 +1185,10 @@ async function sync(manual){
 $('syncBtn').onclick=()=>{if(syncState==='err'&&!syncing){$('setBtn').click();setTimeout(()=>$('syncInfo').scrollIntoView({block:'center'}),100)}sync(true)};
 addEventListener('online',()=>sync());addEventListener('offline',updateSyncUI);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+// a window left open on the computer: fetch the other devices' changes on return to it and every 45 seconds, but never while typing
+const idle=()=>document.visibilityState==='visible'&&navigator.onLine&&configured()&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test((document.activeElement||{}).tagName||'');
+addEventListener('focus',()=>{if(idle())sync()});
+setInterval(()=>{if(idle())sync()},45000);
 
 /* ================= misc ================= */
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.appendChild($('toast'))}));

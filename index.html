@@ -356,7 +356,7 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 
 <!-- Need dialog -->
 <dialog id="dNeed"><form class="dlg" method="dialog" id="fNeed">
-  <h2>تفاصيل الاحتياج</h2>
+  <h2 id="nTitle">تفاصيل الاحتياج</h2>
   <label>محتاج إيه؟</label><input id="nName" type="text" required>
   <label>البند</label><select id="nItem"></select>
   <div class="two">
@@ -370,8 +370,8 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
   </div>
   <label class="ck"><input id="nUrg" type="checkbox"> مستعجل</label>
   <label>ملاحظات (اختياري)</label><textarea id="nNote"></textarea>
-  <div class="btns"><button type="submit" class="primary">حفظ</button><button type="button" class="ghost" id="nCancel">إلغاء</button></div>
-  <div class="btns"><button type="button" id="nBuy" style="background:var(--green);color:#fff">تسجيل الشراء</button><button type="button" class="danger" id="nDel">حذف</button></div>
+  <div class="btns"><button type="submit" class="primary" id="nSave">حفظ</button><button type="button" class="ghost" id="nCancel">إلغاء</button></div>
+  <div class="btns" id="nMore"><button type="button" id="nBuy" style="background:var(--green);color:#fff">تسجيل الشراء</button><button type="button" class="danger" id="nDel">حذف</button></div>
 </form></dialog>
 
 <!-- Worker dialog -->
@@ -838,7 +838,7 @@ $('nSup').onchange=()=>{const x=$('nSup').value==='__new';$('nNewSup').hidden=!x
 // returns the supplier copy, null for none, or undefined when the form is not complete
 function pickSup(){
   const v=$('nSup').value;if(!v)return null;
-  if(v!=='__new'){const s=supDb().suppliers.find(x=>x.id===v);return s?supCopy(s):needById(editN).sup}
+  if(v!=='__new'){const s=supDb().suppliers.find(x=>x.id===v);return s?supCopy(s):(needById(editN)||{}).sup||null}
   const name=$('nSupName').value.trim();if(!name){toast('اكتب اسم المورد');return}
   const f=$('supFrame'),w=f&&f.contentWindow;if(!w||!w.addSupplier){ensureSups();toast('قائمة الموردين لسه بتفتح — اضغط حفظ تاني');return}
   const it=$('nItem').value,best=w.supplierItems().map(i=>({i,sc:supScore(it,i.name)})).sort((a,b)=>b.sc-a.sc)[0];
@@ -862,22 +862,24 @@ function renderItemNeeds(i){
   const A=needsOf(i.id).sort((a,b)=>(!!a.done-!!b.done)||(!!b.urgent-!!a.urgent)||(a.createdAt||0)-(b.createdAt||0));
   $('iNeeds').innerHTML=A.length?A.map(n=>needRow(n,needItem(n)!==i.id)).join(''):'<div class="empty" style="padding:14px">مفيش احتياجات للبند ده</div>';
 }
-$('iAddN').onclick=()=>{const name=(prompt('محتاج إيه للبند ده؟')||'').trim();if(name){addNeed(name,curItem);save();openNeed(db.needs[db.needs.length-1].id)}};
+$('iAddN').onclick=()=>openNeed(null,curItem);
 function addNeed(name,item){db.needs.push({id:uid(),name,item,qty:'',price:0,urgent:false,note:'',done:false,deleted:false,createdAt:now(),updatedAt:now()})}
 function setNeedDone(n,on){n.done=on;n.doneAt=on?now():0;n.other='';n.updatedAt=now()}
 $('nAdd').onsubmit=ev=>{ev.preventDefault();const name=$('nQuick').value.trim();if(!name){toast('اكتب محتاج إيه');return}
   addNeed(name,$('nQItem').value);
-  $('nQuick').value='';save();$('nQuick').focus()};
+  const at=$('nQItem').value;$('nQuick').value='';save();toast('تمت الإضافة ✓'+(at?' في بند '+itemName(at):''));$('nQuick').focus()};
 ['nList','nDone','iNeeds'].forEach(id=>$(id).onclick=ev=>{const r=ev.target.closest('[data-nid]');if(!r||ev.target.closest('a'))return;
   if(ev.target.type==='checkbox'){setNeedDone(needById(r.dataset.nid),ev.target.checked);save()}else openNeed(r.dataset.nid)});
 let editN=null,buyNeed=null;
-function openNeed(id){editN=id;const n=needById(id);
+function openNeed(id,item){editN=id;const n=id?needById(id):{name:'',item};
+  $('nTitle').textContent=id?'تفاصيل الاحتياج':'احتياج جديد';$('nSave').textContent=id?'حفظ':'+ إضافة';$('nMore').hidden=!id;
   $('nItem').innerHTML=needOpts();$('nItem').value=needItem(n);$('nName').value=n.name;$('nQty').value=n.qty||'';$('nPrice').value=n.price||'';$('nUrg').checked=!!n.urgent;$('nNote').value=n.note||'';
   $('nSupName').value=$('nSupTel').value='';fillSups(n.sup?n.sup.id:'');$('nBuy').hidden=!!n.done;$('dNeed').showModal()}
 function keepNeed(){const name=$('nName').value.trim();if(!name){toast('اكتب محتاج إيه');return null}
   const sup=pickSup();if(sup===undefined)return null;
+  if(!editN){addNeed(name,'');editN=db.needs[db.needs.length-1].id}
   return Object.assign(needById(editN),{name,item:$('nItem').value,qty:$('nQty').value.trim(),price:parseFloat($('nPrice').value)||0,sup,urgent:$('nUrg').checked,note:$('nNote').value.trim(),updatedAt:now()})}
-$('fNeed').onsubmit=ev=>{if(!keepNeed()){ev.preventDefault();return}save();toast('تم الحفظ')};
+$('fNeed').onsubmit=ev=>{const isNew=!editN,n=keepNeed();if(!n){ev.preventDefault();return}save();toast(isNew?'تمت الإضافة ✓'+(n.item?' في بند '+itemName(n.item):''):'تم الحفظ')};
 $('nCancel').onclick=()=>$('dNeed').close();
 $('nDel').onclick=()=>{if(!confirm('حذف الاحتياج ده؟'))return;const n=needById(editN);n.deleted=true;n.updatedAt=now();$('dNeed').close();save()};
 // opens the expense form filled in; the need is ticked only when that expense is saved
@@ -1157,10 +1159,10 @@ async function api(method,body){
 }
 const byId=a=>[...(a||[])].sort((x,y)=>x.id<y.id?-1:1);
 const sortAll=d=>({meta:d.meta,items:byId(d.items),workers:byId(d.workers),entries:byId(d.entries),options:byId(d.options),meas:byId(d.meas||[]),needs:byId(d.needs)});
-async function sync(manual){
+async function sync(manual,quiet){
   if(!configured()){if(manual){toast('اضبط إعدادات GitHub الأول');$('setBtn').click()}updateSyncUI();return}
   if(!navigator.onLine){updateSyncUI();if(manual)toast('مفيش نت — البيانات محفوظة على الجهاز وهتترفع لما النت يرجع');return}
-  if(syncing)return;syncing=true;updateSyncUI();
+  if(syncing)return;syncing=true;if(!quiet)updateSyncUI();const before=quiet?JSON.stringify(db):'';
   try{
     for(let attempt=0;attempt<3;attempt++){
       const r=await api('GET');let sha,remote=null;
@@ -1180,15 +1182,17 @@ async function sync(manual){
     }
   }catch(e){syncState='err';lastErr=/^type ?error$/i.test(e.message)||/header/i.test(e.message)?'المفتاح فيه حروف غريبة اتلصقت معاه — امسح خانة المفتاح والصقه تاني':/load failed|failed to fetch|network/i.test(e.message)?'مشكلة في النت — جرّب تاني':e.message;if(manual)toast('خطأ في المزامنة: '+lastErr)}
   if($('dSet').open)showSyncInfo();
-  syncing=false;render();
+  syncing=false;if(quiet&&JSON.stringify(db)===before)updateSyncUI();else render(); // nothing new: leave the screen alone
 }
 $('syncBtn').onclick=()=>{if(syncState==='err'&&!syncing){$('setBtn').click();setTimeout(()=>$('syncInfo').scrollIntoView({block:'center'}),100)}sync(true)};
 addEventListener('online',()=>sync());addEventListener('offline',updateSyncUI);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
-// a window left open on the computer: fetch the other devices' changes on return to it and every 45 seconds, but never while typing
-const idle=()=>document.visibilityState==='visible'&&navigator.onLine&&configured()&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test((document.activeElement||{}).tagName||'');
-addEventListener('focus',()=>{if(idle())sync()});
-setInterval(()=>{if(idle())sync()},45000);
+// an app left open: fetch the other devices' changes every 15 seconds and on return to it.
+// Waits only while a form is open or the cursor is in a field that a redraw would replace.
+const idle=()=>{const f=document.activeElement;return document.visibilityState==='visible'&&navigator.onLine&&configured()&&!document.querySelector('dialog[open]')
+  &&!(f&&f.id!=='nQuick'&&f.id!=='nQItem'&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))};
+addEventListener('focus',()=>{if(idle())sync(false,true)});
+setInterval(()=>{if(idle())sync(false,true)},15000);
 
 /* ================= misc ================= */
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.appendChild($('toast'))}));

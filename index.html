@@ -383,6 +383,9 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
   <input id="wCraft" type="text" placeholder="مثلاً: سباك، كهربائي، فني تكييف">
   <label>البند</label>
   <select id="wItem"></select>
+  <label>بداية الاتفاق (اختياري)</label>
+  <input id="wFrom" type="date">
+  <div class="note">الدفعات اللي قبل التاريخ ده مش بتتحسب من الاتفاق.</div>
   <div class="note">المدفوع للصنايعي = كل مصروف في نفس البند نوعه «مصنعية» ومكتوب فيه اسمه في خانة الصنايعي.</div>
   <div class="btns">
     <button type="submit" class="primary">حفظ</button>
@@ -441,8 +444,11 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
       <button type="button" id="expXl">تصدير Excel</button>
       <button type="button" id="expJson">تصدير نسخة كاملة</button>
       <button type="button" id="impJson">استيراد نسخة</button>
+      <button type="button" id="impXl">تحديث من Excel</button>
     </div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <input type="file" id="impXlFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div class="note">«تحديث من Excel» بيقرأ صفحة «حركة» وصفحة «ملاحظات» من ملف Karmell_Finish ويحدّث التطبيق على أساسهم. مش بيحذف حاجة.</div>
   </div>
 
   <div class="btns">
@@ -453,13 +459,13 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 
 <div id="toast"></div>
 
-<script id="seed" type="application/json">{"meta":{"title":"تجهيز Karmell","currency":"ج.م","kinds":["أجهزة","خامات","نقل وتشوين","إكراميات","أخرى"],"updatedAt":1,"app":"karmell"},"items":[{"id":"k1","name":"عام","budget":0,"updatedAt":1,"deleted":false,"points":[{"id":"p1","t":"توصيل الكهرباء — عداد كهرباء","done":false},{"id":"p2","t":"توصيل المياه — عداد مياه","done":false}]},{"id":"k2","name":"سخانات","budget":0,"updatedAt":1,"deleted":false},{"id":"k3","name":"أجهزة تكييف","budget":0,"updatedAt":1,"deleted":false},{"id":"k12","name":"شفاطات","budget":0,"updatedAt":1,"deleted":false},{"id":"k4","name":"صحي","budget":0,"updatedAt":1,"deleted":false},{"id":"k13","name":"غاز طبيعي","budget":0,"updatedAt":1,"deleted":false},{"id":"k5","name":"كهرباء وإضاءة","budget":0,"updatedAt":1,"deleted":false},{"id":"k14","name":"ضبط نجارة","budget":0,"updatedAt":1,"deleted":false},{"id":"k15","name":"ضبط ألومنيوم","budget":0,"updatedAt":1,"deleted":false},{"id":"k16","name":"تعديلات","budget":0,"updatedAt":1,"deleted":false},{"id":"k6","name":"مطبخ","budget":0,"updatedAt":1,"deleted":false},{"id":"k7","name":"أجهزة منزلية","budget":0,"updatedAt":1,"deleted":false},{"id":"k8","name":"أثاث ومفروشات","budget":0,"updatedAt":1,"deleted":false},{"id":"k9","name":"ستائر","budget":0,"updatedAt":1,"deleted":false},{"id":"k11","name":"نظافة","budget":0,"updatedAt":1,"deleted":false}],"workers":[],"entries":[]}</script>
+<script id="seed" type="application/json">{"meta":{"title":"تجهيز Karmell","currency":"ج.م","kinds":["أجهزة","خامات","إكرامية","نثريات","رسوم","فواتير","تشوين","مصنعية وخامات","مرتجعات","تسويات"],"updatedAt":1,"app":"karmell"},"items":[{"id":"k1","name":"عام","budget":0,"updatedAt":1,"deleted":false,"points":[{"id":"p1","t":"توصيل الكهرباء — عداد كهرباء","done":false},{"id":"p2","t":"توصيل المياه — عداد مياه","done":false}]},{"id":"k2","name":"سخانات","budget":0,"updatedAt":1,"deleted":false},{"id":"k3","name":"أجهزة تكييف","budget":0,"updatedAt":1,"deleted":false},{"id":"k12","name":"شفاطات","budget":0,"updatedAt":1,"deleted":false},{"id":"k4","name":"صحي","budget":0,"updatedAt":1,"deleted":false},{"id":"k13","name":"غاز طبيعي","budget":0,"updatedAt":1,"deleted":false},{"id":"k5","name":"كهرباء وإضاءة","budget":0,"updatedAt":1,"deleted":false},{"id":"k14","name":"ضبط نجارة","budget":0,"updatedAt":1,"deleted":false},{"id":"k15","name":"ضبط ألومنيوم","budget":0,"updatedAt":1,"deleted":false},{"id":"k16","name":"تعديلات","budget":0,"updatedAt":1,"deleted":false},{"id":"k6","name":"مطبخ","budget":0,"updatedAt":1,"deleted":false},{"id":"k7","name":"أجهزة منزلية","budget":0,"updatedAt":1,"deleted":false},{"id":"k8","name":"أثاث ومفروشات","budget":0,"updatedAt":1,"deleted":false},{"id":"k9","name":"ستائر","budget":0,"updatedAt":1,"deleted":false},{"id":"k11","name":"نظافة","budget":0,"updatedAt":1,"deleted":false}],"workers":[],"entries":[]}</script>
 <script>
 /* ================= Data ================= */
 const KEY='karmell.data.v1', CFG='karmell.github.v1', DIRTY='karmell.dirty', LAST='karmell.lastSync';
-const LAB='مصنعية',DEF_MK=['أجهزة','خامات','نقل وتشوين','إكراميات','أخرى'];
-const PAL=['#b7791f','#64748b','#d97706','#94a3b8','#0f766e','#2b6cb0','#be185d','#4d7c0f','#7c2d12','#0e7490'];
-function matKinds(){const s=[...(db.meta.kinds||DEF_MK)];live().forEach(e=>e.type==='out'&&e.kind&&e.kind!==LAB&&!s.includes(e.kind)&&s.push(e.kind));return s}
+const LAB='مصنعية',DEF_MK=['أجهزة','خامات','إكرامية','نثريات','رسوم','فواتير','تشوين','مصنعية وخامات','مرتجعات','تسويات'],OLD_MK=['نقل وتشوين','إكراميات','أخرى'];
+const PAL=['#b7791f','#64748b','#d97706','#94a3b8','#0f766e','#2b6cb0','#be185d','#4d7c0f','#7c2d12','#0e7490','#a16207','#4338ca','#15803d','#9f1239','#475569','#c2410c'];
+function matKinds(){const s=[...new Set([...DEF_MK,...(db.meta.kinds||[])])].filter(k=>!OLD_MK.includes(k));live().forEach(e=>e.type==='out'&&e.kind&&e.kind!==LAB&&!s.includes(e.kind)&&s.push(e.kind));return s}
 const KINDS=()=>[...matKinds(),LAB];
 const kcol=k=>k===LAB?'#8e44ad':PAL[matKinds().indexOf(k)%PAL.length]||'#999';
 const isMat=e=>e.type==='out'&&e.kind!==LAB;
@@ -508,7 +514,7 @@ const money=(n,cls)=>`<span class="amt ${cls||''}"><bdi>${fmt(n)}</bdi></span>`;
 
 /* worker math */
 const agreed=w=>sum(w.lines||[],l=>(+l.q||0)*(+l.r||0));
-const wPays=w=>live().filter(e=>e.type==='out'&&e.item===w.item&&e.kind==='مصنعية'&&(e.party||'').trim()===w.name.trim());
+const wPays=w=>live().filter(e=>e.type==='out'&&e.item===w.item&&e.kind==='مصنعية'&&(e.party||'').trim()===w.name.trim()&&(!w.from||e.date>=w.from));
 const wBuys=w=>live().filter(e=>isMat(e)&&e.item===w.item&&(e.party||'').trim()===w.name.trim()&&(e.buy||(e.note||'').startsWith('مشتريات من فلوس')));
 const paid=w=>sum(wPays(w),e=>e.amount);
 
@@ -729,12 +735,12 @@ function openWorker(id,item){
   $('wTitle').textContent=w?'تعديل بيانات الصنايعي':'صنايعي جديد';
   $('wName').value=w?w.name:'';$('wCraft').value=w?(w.craft||''):'';
   $('wItem').innerHTML=items().map(i=>`<option value="${i.id}">${esc(itemName(i.id))}</option>`).join('');
-  $('wItem').value=w?w.item:(item||items()[0].id);$('dWorker').showModal();
+  $('wItem').value=w?w.item:(item||items()[0].id);$('wFrom').value=w&&w.from||'';$('dWorker').showModal();
 }
 $('wCancel').onclick=()=>$('dWorker').close();
 $('fWorker').onsubmit=ev=>{
   const name=$('wName').value.trim();if(!name){ev.preventDefault();toast('اكتب الاسم');return}
-  const data={name,craft:$('wCraft').value.trim(),item:$('wItem').value,updatedAt:now()};
+  const data={name,craft:$('wCraft').value.trim(),item:$('wItem').value,from:$('wFrom').value,updatedAt:now()};
   if(editW){const w=db.workers.find(x=>x.id===editW);
     if(w.name!==name&&confirm('تغيّر الاسم في الدفعات المسجلة باسم «'+w.name+'» كمان؟'))
       live().filter(e=>e.item===w.item&&(e.party||'').trim()===w.name).forEach(e=>{e.party=name;e.item=data.item;e.updatedAt=now()});
@@ -1116,6 +1122,90 @@ $('impFile').onchange=async ev=>{
   const f=ev.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d.entries||!d.items)throw 0;if((d.meta||{}).app!=='karmell'){toast('النسخة دي مش بتاعة Karmell');ev.target.value='';return}db=merge(db,norm(d));save();toast('تم الاستيراد');$('dSet').close()}catch(e){toast('الملف غير صالح')}
   ev.target.value='';
+};
+
+/* ===== Update the entries from the Karmell_Finish workbook (sheets «حركة» and «ملاحظات») ===== */
+async function xlUnzip(buf,want){
+  const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('الملف مش ملف Excel');
+  let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true),out={};
+  for(let i=0;i<n;i++){
+    const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+    p+=46+nl+xl+cl;if(!want(name))continue;
+    const st=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),d=u.slice(st,st+cs);
+    out[name]=()=>m===0?Promise.resolve(td.decode(d)):new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }
+  return out;
+}
+async function xlLedger(buf){
+  const z=await xlUnzip(buf,n=>/^xl\/(workbook\.xml|sharedStrings\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^\/]+\.xml)$/.test(n));
+  const P=async n=>z[n]?new DOMParser().parseFromString(await z[n](),'application/xml'):null,T=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
+  const wb=await P('xl/workbook.xml'),rl=await P('xl/_rels/workbook.xml.rels');if(!wb||!rl)throw new Error('الملف مش ملف Excel');
+  const SH=n=>T(wb,'sheet').find(s=>s.getAttribute('name').trim()===n),path=sh=>{const rid=[...sh.attributes].find(a=>a.localName==='id').value;return T(rl,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')};
+  const sh=SH('حركة'),nh=SH('ملاحظات');if(!sh)throw new Error('مفيش صفحة اسمها «حركة» في الملف');
+  const sd=await P('xl/sharedStrings.xml'),txt=x=>T(x,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''),SS=sd?T(sd,'si').map(txt):[];
+  let H=null;const rows=[];rows.notes=[];
+  const cells=r=>{const o={};for(const c of T(r,'c')){const k=c.getAttribute('r').replace(/\d/g,''),t=c.getAttribute('t'),x=T(c,'v')[0];
+      o[k]=t==='s'&&x?SS[+x.textContent]:t==='inlineStr'?txt(c):x?(t==='str'||t==='e'?x.textContent:+x.textContent):''}return o};
+  if(nh){let N=null;for(const r of T(await P(path(nh)),'row')){const o=cells(r);
+    if(!N){const inv=Object.fromEntries(Object.entries(o).map(([k,x])=>[String(x).trim(),k]));if(inv['بند']&&inv['البيان'])N=inv;continue}
+    const S=n=>String(N[n]?o[N[n]]??'':'').trim();if(S('بند')&&S('البيان'))rows.notes.push({item:S('بند'),need:S('النوع')==='احتياج',t:S('البيان'),qty:S('الكمية'),price:+S('السعر المتوقع')||0,done:!!S('تم'),note:S('ملاحظات')})}}
+  for(const r of T(await P(path(sh)),'row')){
+    const o=cells(r);
+    if(!H){const inv=Object.fromEntries(Object.entries(o).map(([k,x])=>[String(x).trim(),k]));if(inv['بيان']&&inv['بند']&&inv['منصرف'])H=inv;continue}
+    const g=n=>H[n]?o[H[n]]??'':'',S=n=>String(g(n)).trim(),i=+g('وارد')||0,a=+g('منصرف')||0;if(!i&&!a)continue;
+    const q=g('تاريخ');rows.push({row:+r.getAttribute('r'),type:i?'in':'out',amount:Math.round((i||a)*100)/100,date:typeof q==='number'&&q>0?new Date(Date.UTC(1899,11,30)+Math.floor(q)*864e5).toISOString().slice(0,10):'',desc:S('بيان'),item:S('بند'),party:S('صاحب الحساب'),kind:S('النوع'),note:S('ملاحظات')});
+  }
+  if(!H||!rows.length)throw new Error('مفيش حركات في صفحة «حركة»');return rows;
+}
+const topName=id=>{const i=itemById(id),p=i&&i.parent&&itemById(i.parent);return p?p.name:i?i.name:''};
+const xlKind=k=>k==='مصنعيات'?LAB:k;
+const xlParty=p=>/^(بدون|نثريات|إكراميات)$/.test(p)?'':p.replace(/ و (?=\S)/g,' و');
+function xlPlan(rows){
+  const E=live(),used=new Set(),nm=x=>x.replace(/\s+/g,'');
+  const go=f=>rows.forEach(x=>{if(x.e)return;const e=E.find(e=>!used.has(e.id)&&e.type===x.type&&Math.abs(e.amount-x.amount)<.005&&f(x,e));if(e){x.e=e;used.add(e.id)}});
+  const D=(x,e)=>x.date===e.date,B=(x,e)=>nm(x.desc)===nm(e.desc||''),I=(x,e)=>x.type==='in'||topName(e.item)===x.item;
+  go((x,e)=>D(x,e)&&B(x,e)&&I(x,e));go((x,e)=>D(x,e)&&B(x,e));go((x,e)=>D(x,e)&&I(x,e));go(D);go((x,e)=>B(x,e)&&I(x,e));
+  const bad=rows.filter(x=>!x.e&&(!x.date||(x.type==='out'&&!x.item))),left=E.filter(e=>!used.has(e.id));
+  let add=rows.filter(x=>!x.e&&!bad.includes(x));
+  // the workbook may keep one income line where the app has several that add up to it: nothing is missing then
+  const split=new Set();add=add.filter(x=>{if(x.type!=='in')return true;const A=left.filter(e=>e.type==='in'&&!split.has(e.id)).slice(0,14),c=Math.round(x.amount*100);
+    for(let m=1;m<1<<A.length;m++){let t=0;for(let i=0;i<A.length;i++)if(m>>i&1)t+=Math.round(A[i].amount*100);if(t===c){A.forEach((e,i)=>m>>i&1&&split.add(e.id));return false}}return true});
+  const upd=[];rows.filter(x=>x.e).forEach(x=>{const e=x.e,c={};
+    if(x.date&&x.date!==e.date)c.date=x.date;if(x.desc&&x.desc!==(e.desc||''))c.desc=x.desc;if(x.note&&!e.note)c.note=x.note;
+    if(x.type==='out'){if(x.item&&x.item!==topName(e.item))c.item=x.item;if(x.kind&&xlKind(x.kind)!==e.kind)c.kind=xlKind(x.kind);if(x.party&&xlParty(x.party)!==(e.party||''))c.party=xlParty(x.party)}
+    if(Object.keys(c).length)upd.push({e,c})});
+  return {upd,add,bad,left:left.filter(e=>!split.has(e.id))};
+}
+function xlNotes(N){
+  const nm=x=>x.replace(/\s+/g,''),out=[];
+  N.forEach(x=>{const top=topItems().find(i=>i.name.trim()===x.item),F=top?fam(top.id):[];
+    const hit=x.need?needs().find(n=>F.includes(needItem(n))&&nm(n.name)===nm(x.t)):F.map(itemById).flatMap(i=>(i.points||[]).map(p=>({i,p}))).find(o=>nm(o.p.t)===nm(x.t));
+    if(!hit)out.push({x});else if(x.done&&!(x.need?hit.done:hit.p.done))out.push({x,hit})});
+  return out;
+}
+function xlApply(pl){
+  const t=now(),iid=n=>(topItems().find(i=>i.name.trim()===n)||newItem(n)).id,K=k=>{if(k&&k!==LAB&&!matKinds().includes(k)){db.meta.kinds.push(k);db.meta.updatedAt=t}return k};
+  pl.upd.forEach(({e,c})=>{if(e.buy==null&&(e.note||'').startsWith('مشتريات من فلوس'))e.buy=true;if(c.item)c.item=iid(c.item);if(c.kind)K(c.kind);Object.assign(e,c,{updatedAt:t})});
+  pl.add.forEach((x,i)=>{const o=x.type==='out';db.entries.push({id:uid(),createdAt:t+i,deleted:false,type:x.type,amount:x.amount,date:x.date,desc:x.desc,item:o?iid(x.item):'',kind:o?K(xlKind(x.kind)||'خامات'):'',party:o?xlParty(x.party):'',note:x.note,updatedAt:t})});
+  pl.notes.forEach(({x,hit},i)=>{
+    if(x.need){if(hit)setNeedDone(hit,true);else{const n={id:uid(),name:x.t,item:iid(x.item),qty:x.qty,price:x.price,urgent:false,note:x.note,done:false,deleted:false,createdAt:t+i,updatedAt:t};if(x.done)setNeedDone(n,true);db.needs.push(n)}}
+    else if(hit){hit.p.done=true;hit.i.updatedAt=t}
+    else{const it=itemById(iid(x.item));(it.points=it.points||[]).push({id:uid(),t:x.t+(x.note?' — '+x.note:''),done:x.done});it.updatedAt=t}});
+  save();
+}
+$('impXl').onclick=()=>$('impXlFile').click();
+$('impXlFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    if(typeof DecompressionStream==='undefined')throw new Error('المتصفح قديم — حدّث الجهاز وجرّب تاني');
+    const R=await xlLedger(await f.arrayBuffer()),pl=xlPlan(R),mx=(a,g)=>a.slice(0,5).map(g).join('\n')+(a.length>5?'\n…':'');
+    pl.notes=xlNotes(R.notes);
+    const rest=(pl.left.length?`\n\nفي التطبيق ومش في الملف (${pl.left.length}) — هتفضل زي ما هي:\n`+mx(pl.left,e=>`• ${e.date} · ${e.desc||''} · ${fmt(e.amount)}`):'')+(pl.bad.length?`\n\nسطور ناقصة بند أو تاريخ (${pl.bad.length}) — مش هتتضاف:\n`+mx(pl.bad,x=>`• سطر ${x.row} · ${x.desc} · ${fmt(x.amount)}`):'');
+    if(!pl.upd.length&&!pl.add.length&&!pl.notes.length){alert('التطبيق مطابق للملف، مفيش حاجة تتغير.'+rest);return}
+    if(!confirm(`حركات هتتعدل: ${pl.upd.length}\nحركات جديدة: ${pl.add.length}${pl.add.length?'\n'+mx(pl.add,x=>`• ${x.date} · ${x.desc} · ${fmt(x.amount)}`):''}${pl.notes.length?`\nملاحظات واحتياجات هتتحدث: ${pl.notes.length}\n`+mx(pl.notes,o=>`• ${o.x.item} · ${o.x.t}${o.hit?' (تم)':''}`):''}${rest}\n\nنكمل؟`))return;
+    xlApply(pl);$('dSet').close();toast('تم التحديث من Excel ✓');
+  }catch(e){toast(e.message||'الملف غير صالح')}
 };
 
 /* ================= Sync (GitHub) ================= */

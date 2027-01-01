@@ -1,5 +1,5 @@
 // Offline cache for the app files. Change VERSION after editing index.html so phones pick up the update.
-const VERSION = 'karmell-v16';
+const VERSION = 'karmell-v17';
 const FILES = ['./', 'index.html', 'suppliers.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

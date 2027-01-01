@@ -89,6 +89,16 @@ textarea{min-height:80px;resize:vertical}
 .tog{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;cursor:pointer;font-size:15px}
 .tog.on{background:#d1fae5;border-color:var(--green);font-weight:bold}
 .sumline{font-size:13.5px;color:var(--muted)}
+/* long links and names wrap instead of pushing the page wider than its frame */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+.sup .top>div:first-child,.item-card>div,.prod>div{min-width:0}
+.sup .top>div:last-child{flex:none}
+.name,.meta,.notes,.price,.pn,.ps,.t,.s,.sumline,.hint,.sec-title h2{overflow-wrap:anywhere}
+/* sizes matched to the rest of the app */
+body{font-size:15px}header h1{font-size:16px}.hbtn{font-size:14px;padding:7px 10px}
+.sec-title h2{font-size:17px}.item-card .t,.sup .name{font-size:15px}.item-card .s,.sup .meta,.prod .ps,.sumline{font-size:12.5px}
+.notes{font-size:13.5px}.price,.prod .pn{font-size:14px}.prod .pp{font-size:13.5px}.chip{font-size:11.5px}.stars{font-size:13px}
+.btn{font-size:14px}.btn.sm{font-size:13px}.fab{font-size:15px;padding:12px 18px}.modal h3{font-size:17px}label{font-size:13px}
 </style>
 </head>
 <body>
@@ -112,6 +122,9 @@ textarea{min-height:80px;resize:vertical}
 <input type="file" id="fileIn" accept="image/*" multiple style="display:none">
 
 <script>
+// no pinch zoom inside this frame: it cuts the page off at the side
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
 /* ================= storage ================= */
 const KEY='karmell.suppliers.data.v1', CFG='karmell.suppliers.github.v1', DIRTY='karmell.suppliers.dirty', PDEL='karmell.suppliers.photoDel';
 const DEFAULT_PATH='suppliers.json', PHOTO_DIR='suppliers-photos';
